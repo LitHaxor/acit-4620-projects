@@ -120,23 +120,23 @@
   %   - "benchmark two frontier vision-language models ... zero-shot on a paired subset" -> Simpler: "test two large cloud vision-language models (Claude Opus 5.5 and Gemini 4) without fine-tuning (zero-shot) on the same 200-photo subset".
   Ground-level \pmtwofive{} monitoring stations remain scarce in many parts of
   the world, leaving most people without local air-quality readings. In this
-  work, we examine whether a compact neural network running completely offline
-  on an ordinary smartphone can estimate the US EPA Air Quality Index (AQI) from
-  a single street-level photograph. Using the global PM25Vision dataset under a
-  spatially grouped evaluation protocol, we train and compare 9 model families
-  covering handcrafted haze filters, from-scratch CNNs, MobileNetV3-Small,
-  PFRML, and an image metadata fusion network that pairs visual features with
-  GPS coordinates and capture month. To separate genuine visual estimation from
-  location memorisation, we evaluate every model in unseen regions more than
-  25~km from training stations, benchmark two frontier vision-language models
-  (Claude Opus 5.5 and Gemini 4) zero-shot on a paired subset, and measure
-  on-device compute and memory footprints against current smartphone hardware.
-  Our MobileNetV3-based fusion network (3.8\,MB in fp16) achieves the lowest
-  offline error at 35.6 AQI MAE overall and 39.3 in unseen regions, while
-  fitting easily on CPU-only mainstream phones. Frontier cloud models achieve
-  comparable accuracy on the paired sample, leaving privacy, offline
-  availability, low latency, and zero per-query cost as the main advantages of
-  on-device inference.
+  project, we examine whether a compact neural network running completely
+  offline on an ordinary smartphone can estimate the US EPA Air Quality Index
+  (AQI) from a single street-level photograph. Using the global PM25Vision
+  dataset under a location-grouped train/test split, we train and compare 9
+  model families covering handcrafted haze filters, from-scratch CNNs,
+  MobileNetV3-Small, PFRML, and an image-metadata fusion network that pairs
+  visual features with GPS coordinates and capture month. To separate genuine
+  visual estimation from location memorisation, we evaluate every model in
+  unseen regions more than 25~km from training stations, benchmark two frontier
+  vision-language models (Claude Opus 5.5 and Gemini 4) without fine-tuning
+  (zero-shot) on a paired subset, and measure on-device compute and memory
+  footprints against current smartphone hardware. Our MobileNetV3-based fusion
+  network (3.8\,MB in fp16) achieves the lowest offline error at 35.6 AQI MAE
+  overall and 39.3 in unseen regions, while fitting easily on CPU-only
+  mainstream phones. Frontier cloud models achieve comparable accuracy on the
+  paired sample, leaving privacy, offline availability, low latency, and zero
+  per-query cost as the main advantages of on-device inference.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -150,18 +150,18 @@
 
 Ambient fine particulate matter (\pmtwofive) causes millions of premature deaths
 each year, concentrated largely in low- and middle-income countries
-\cite{who2024airquality}. Regulatory monitoring networks remain expensive to
+~\cite{who2024airquality}. Regulatory monitoring networks remain expensive to
 install and maintain, leaving entire regions of Africa, South Asia, and Latin
 America with few or no ground stations. Because airborne particles scatter and
 absorb sunlight, polluted air alters outdoor photographs by washing out colours,
 lowering contrast on distant structures, and shifting sky tones towards white or
 brown. Estimating air quality directly from a single street photograph could
 therefore provide coarse local readings wherever someone has a phone
-\cite{wangLightweightAirQuality2024, kambleMobileImageDrivenPM252025}.
+~\cite{wangLightweightAirQuality2024, kambleMobileImageDrivenPM252025}.
 
 Existing image-based approaches commonly rely on server-side models or evaluate
 on images from a single stationary camera, which inflates reported accuracy
-\cite{bylerLocationGeneralizabilityImageBased2025,
+~\cite{bylerLocationGeneralizabilityImageBased2025,
 nathvaniHereNowEvaluating2023}. Here we focus on lightweight models that run
 completely offline on mainstream smartphones and estimate the US EPA Air Quality
 Index (AQI) from a single street-level photograph captured anywhere. Running
@@ -177,17 +177,16 @@ We investigate four research questions:
   % [PEER REVIEW - GRAMMAR & CONSISTENCY (RQ1)]:
   %   1. In the previous paragraph you said the models estimate "US EPA Air Quality Index (AQI)", and in Section V you explain you predict AQI rather than raw PM2.5 ug/m^3. Consider saying "estimate AQI (from PM2.5)" here for consistency.
   %   2. "pre-trained ImageNet" -> ImageNet is a dataset, not a model! Change to "ImageNet pre-training" or "pre-trained ImageNet weights".
-  \item \textbf{RQ1}: How accurately can lightweight offline models estimate
-        \pmtwofive{} from a single photo, and how much do handcrafted haze
-        filters, pre-trained ImageNet, and location/season metadata each
-        contribute?
+  \item \textbf{RQ1}: How accurately can lightweight offline models estimate AQI
+        (from \pmtwofive{}) from a single photo, and how much do handcrafted
+        haze filters, pre-trained ImageNet weights, and location/season metadata
+        each contribute?
   \item \textbf{RQ2}: Do the models generalise to regions without training
         stations, or do they rely on memorising station locations?
   % [PEER REVIEW - CLARITY / SIMPLIFY (RQ3)]: Mentioning "invoked through their command-line agents" inside a formal Research Question feels like an implementation detail.
   %   Simpler version: "How do large zero-shot cloud vision-language models compare with our lightweight offline models on the exact same inputs?"
-  \item \textbf{RQ3}: How do zero-shot frontier models, invoked through their
-        command-line agents, compare with our offline models on identical
-        inputs?
+  \item \textbf{RQ3}: How do large zero-shot frontier models, compare with our
+        offline models on identical inputs?
   \item \textbf{RQ4}: Which model fits within the compute and memory budget of
         the phones used by roughly 80\% of camera-phone owners?
 \end{itemize}
@@ -197,9 +196,9 @@ We investigate four research questions:
 %   - Line below: "using station-level bootstrap confidence intervals, paired tests, and repeated seeds" -> In our CI lectures we didn't really cover station-level bootstrap CIs. You explain it later in Section V-B, which is good, but here in the Intro you could simply say: "using statistical resampling grouped by station and multiple random seeds to account for uncertainty."
 To answer these questions, we benchmark nine model families under one
 leakage-controlled protocol on the global PM25Vision dataset
-\cite{pm25vision2025}: a constant baseline, linear models on haze filters, two
+~\cite{pm25vision2025}: a constant baseline, linear models on haze filters, two
 from-scratch CNNs, a pretrained MobileNetV3, the PFRML architecture
-\cite{wangPrototypeFeatureRepresentationGuided2026}, and an image-metadata
+~\cite{wangPrototypeFeatureRepresentationGuided2026}, and an image-metadata
 fusion network. Every model is trained once with identical data splits and
 evaluated on the same 2,920 test photos using station-level bootstrap confidence
 intervals, paired tests, and repeated seeds. Alongside this benchmark, we test
@@ -216,9 +215,9 @@ feasibility. Code and reproduction instructions appear in the Appendix.
 % AI-generated bullet points with flashy magazine-style headers ("Multispectral
 % Eyes in the Sky", "The Reality Check").
 % Also:
-%   1. Citations in Section II & III use APA-style "Author et al. (2024)\cite{...}"
+%   1. Citations in Section II & III use APA-style "Author et al. (2024)~\cite{...}"
 %      with a missing space before \cite, whereas IEEE style only uses the
-%      bracket number, e.g., "Author et al.~\cite{...}".
+%      bracket number, e.g., "Author et al.~~\cite{...}".
 %   2. Section II & III use American English ("color", "generalized", "modeling"
 %      mixed with "modelling"), while the rest of the report uses British English.
 % =====================================================================
@@ -231,47 +230,46 @@ feasibility. Code and reproduction instructions appear in the Appendix.
 %   - "In this section we will see the different approaches the research takes on this domain." -> Too casual compared to Section I, and "on this domain" should be "in this domain".
 %   - Suggested rewrite matching Section I's tone:
 %     "In recent years, image-based AQI and \pmtwofive{} estimation has grown rapidly. Using smartphones, traffic cameras, and drones offers a low-cost alternative to complement expensive, sparsely deployed government-grade monitoring stations. This section reviews the main approaches explored in recent literature."
-In the recent years there has been a explosion of research on AQI/\pmtwofive{}
-detection from images. They promise a cheaper alternative, by using smartphones,
-traffic cameras and drones which replaces expensive government grade air quality
-monitoring stations which are sparsely deployed. In this section we will see the
-different approaches the research takes on this domain.
+In recent years, image-based AQI and \pmtwofive{} estimation has grown rapidly.
+Using smartphones, traffic cameras, and drones offers a low-cost alternative to
+complement expensive, sparsely deployed government-grade monitoring stations.
+This section reviews the main approaches explored in recent literature.
 
 % [PEER REVIEW - CAPITALIZATION]: Capitalize "Light" (\subsection{Physics of Light}) to match the Title Case used in subsections II-B, II-C, and II-D.
-\subsection{Physics of light}
+\subsection{Physics of Light}
 
 % [PEER REVIEW - SPELLING & GRAMMAR]:
 %   - "Lets starts with the basic of all," -> Typo ("Lets starts") and very conversational! Change to "We begin with the physical principles of how light interacts with the atmosphere."
 %   - "how light interact with the atmosphere The foundation" -> "interact" should be "interacts", and there is a MISSING PERIOD after "atmosphere"!
 %   - "The foundation of how the light gets absorbed and scattered are governed by Beer-Lambert law" -> Subject is singular ("The foundation ... is governed by the Beer-Lambert law"), or simpler: "Light absorption and scattering in the atmosphere are governed by the Beer-Lambert law and Koschmieder's visibility model."
 %   - Note: Since you commented out the old Section "Background and Related Work" (line ~585), consider putting Equation (1) (\label{eq:scatter}) right here so that later references to Eq.~\eqref{eq:scatter} work and classmates can see Koschmieder's scattering equation!
-Lets starts with the basic of all, the physics of how light interact with the
-atmosphere The foundation of how the light gets absorbed and scattered are
-governed by Beer-Lambert law and Koschmieder's visibility model. Airborne
-aerosols/smog absorb and scatter ambient light reducing the contrast, washing
-out colour saturation and blurring distant objects. Early research built systems
-around handcrafted optical descriptors and Image Quality Assessment metrics.
+We begin with the basic of all, the physics of how light interacts with the
+atmosphere. Light absorption and scattering in the atmosphere are governed by
+the Beer-Lambert law and Koschmieder's visibility model. Airborne aerosols/smog
+absorb and scatter ambient light reducing the contrast, washing out colour
+saturation and blurring distant objects. Early research built systems around
+handcrafted optical descriptors and Image Quality Assessment metrics.
 
 \begin{itemize}
   % [PEER REVIEW - SPELLING, CITATIONS & COMPLEX JARGON]:
   %   1. Hyphenation consistency: Use "Handcrafted Features" (one word, matching line 164 & 185) and "Physics-Informed ML".
-  %   2. Missing space before \cite on all three bullets: "(2024)\cite{...}" renders without a space. Better yet, remove "(2024)" and use IEEE format: "Marzagui et al.~\cite{...}".
+  %   2. Missing space before \cite on all three bullets: "(2024)~\cite{...}" renders without a space. Better yet, remove "(2024)" and use IEEE format: "Marzagui et al.~~\cite{...}".
   %   3. Grammar (comma splice on bullet 3): "...pushed optical modelling further, by applying a Pyramid Fusion dehazing algorithm to create a synthetic reference image, they computed..." -> Change the comma after "further" to a period or colon: "...pushed optical modelling further: by applying...".
   %   4. [TOO COMPLEX / SIMPLIFY]: As a CI student, terms like "Dark Channel Prior (DCP), transmission matrices", "atmospheric extinction coefficient", and "synthetic reference image ... across distant Regions of Interest (RoIs) at known optical depths" are thrown in without explanation.
   %      Simpler version for bullet 1: "...measured how much haze washes out dark shadows (Dark Channel Prior), reduces image sharpness, and alters natural colour statistics."
   %      Simpler version for bullet 3: "...used a dehazing algorithm to generate an artificial 'clean-air' version of each photo, then measured how much the real photo differed from the clean version at known distances..."
   \item \textbf{Hand Crafted Features:} As systematically reviewed by Marzagui
-        et al. (2024)\cite{marzaguiReviewImageQuality2024}, early algorithms
+        et al. (2024)~\cite{marzaguiReviewImageQuality2024}, early algorithms
         tracked degradation using the Dark Channel Prior (DCP), transmission
         matrices, structural similarity, and natural scene statistics.
   \item \textbf{Texture Descriptors:} Yadav et al.
-        (2025)\cite{yadavRoadsideTreeImageBased2025} explored roadside tree
+        (2025)~\cite{yadavRoadsideTreeImageBased2025} explored roadside tree
         imagery across Gurugram, India, discovering that while standard texture
         descriptors like HOG and SIFT failed, calculating the physical
         atmospheric extinction coefficient yielded a 68\% classification
         accuracy.
   \item \textbf{Physics Informed ML:} Chakraborty et al.
-        (2024)\cite{chakrabortyCanImageTell2024} pushed optical modelling
+        (2024)~\cite{chakrabortyCanImageTell2024} pushed optical modelling
         further, by applying a Pyramid Fusion dehazing algorithm to create a
         synthetic reference image, they computed the Structural Similarity Index
         Measure (SSIM) across distant Regions of Interest (RoIs) at known
@@ -296,34 +294,34 @@ deployed in mobiles.
 
 \begin{itemize}
   \item \textbf{Model Benchmarking:} Kaushal et al.
-        (2024)\cite{kaushalEvaluationDeepLearning2024} demonstrated the
+        (2024)~\cite{kaushalEvaluationDeepLearning2024} demonstrated the
         advantage of residual learning by showing that ResNet-50 reached 97.87\%
         accuracy on Beijing outdoor imagery, outperforming VGG-19. Verma et al.
-        (2025)\cite{vermaImagebasedAirPollution2025} evaluated a separable
+        (2025)~\cite{vermaImagebasedAirPollution2025} evaluated a separable
         Conv2D CNN against an HOG-LSTM architecture on 12,240 images across
         India and Nepal, proving the CNN significantly outperformed temporal
         feature extractors (96.49\% vs. 85.87\% accuracy).
   % [PEER REVIEW - TOO AI-WRITTEN & TYPOS]:
   %   - "requires lean neural footprints" -> Feels very AI-generated! Simpler: "requires compact models with low memory and compute usage."
-  %   - "Kumaar.B and Deepak (2025)\cite{...}" -> Fix punctuation/spacing to "Kumaar and Deepak~\cite{...}".
+  %   - "Kumaar.B and Deepak (2025)~\cite{...}" -> Fix punctuation/spacing to "Kumaar and Deepak~~\cite{...}".
   %   - Note: In the previous bullet, "an HOG-LSTM" -> should be "a HOG-LSTM" (unless you pronounce H-O-G letter by letter, and briefly note that HOG-LSTM combines histogram-of-oriented-gradients texture features with a recurrent network).
   \item \textbf{Lightweight Architectures:} Moving algorithms to mobile and
         Internet of Things (IoT) hardware requires lean neural footprints.
-        Kumaar.B and Deepak (2025)\cite{kumaar.bImageBasedAir2025} found that
+        Kumaar.B and Deepak (2025)~\cite{kumaar.bImageBasedAir2025} found that
         the lightweight MobileNetV2 (83.65\% accuracy) generalized better and
         ran faster than the deeper ResNet152V2 (78.79\%). Wang et al.
-        (2024)\cite{wangLightweightAirQuality2024} introduced MDNet, using
+        (2024)~\cite{wangLightweightAirQuality2024} introduced MDNet, using
         multiscale dilated convolutions to expand the network's receptive field
         to capture sky haze while cutting parameters by 86.7\% (achieving 94.2\%
         accuracy with only 4.8M parameters). Similarly, Zhang et al.
-        (2024)\cite{zhangAirQualityLevel2024} enhanced ResNet18 with Inverted
+        (2024)~\cite{zhangAirQualityLevel2024} enhanced ResNet18 with Inverted
         Bottleneck blocks and ParNet channel attention, cutting parameter size
         by 21.68\% while boosting accuracy to 90.65\%.
   % [PEER REVIEW - TOO COMPLEX / AI JARGON]:
   %   - "Generative Communication" and "generating synthetic counterfactual sky scenes" sound very AI-summarised.
-  %   - Simpler version: "\textbf{Visualising Pollution with Generative AI:} Vahdatpour et al.~\cite{...} combined a CNN classifier with vision-language (BLIP-2) and image-diffusion models to predict EPA categories and generate realistic 'what-if' images showing how the same sky would look under cleaner or dirtier air."
+  %   - Simpler version: "\textbf{Visualising Pollution with Generative AI:} Vahdatpour et al.~~\cite{...} combined a CNN classifier with vision-language (BLIP-2) and image-diffusion models to predict EPA categories and generate realistic 'what-if' images showing how the same sky would look under cleaner or dirtier air."
   \item \textbf{Generative Communication:} Vahdatpour et al.
-        (2025)\cite{vahdatpourForecastingVisualizingAir2025} paired custom CNN
+        (2025)~\cite{vahdatpourForecastingVisualizingAir2025} paired custom CNN
         classifiers with vision-language models (BLIP-2) and diffusion
         generators, predicting EPA categories and generating synthetic
         counterfactual sky scenes to help the public visualize pollution risks.
@@ -341,21 +339,21 @@ models emerged, fused physics and environmental telemetry to the deep backbones.
 
 \begin{itemize}
   \item \textbf{Physics Guided Deep Models:} Doha et al.
-        (2026)\cite{dohaDeepMultiTaskLearning2026} designed an attention-based
+        (2026)~\cite{dohaDeepMultiTaskLearning2026} designed an attention-based
         fusion network combining ResNet50 visual embeddings with three classical
         physical descriptors (entropy, contrast, and dark-channel transmission),
         achieving 95.2\% accuracy and an $R^2$ of 0.912. Razimi et al.
-        (2024)\cite{razimiIntegratingDeepLearning2024a} demonstrated that
+        (2024)~\cite{razimiIntegratingDeepLearning2024a} demonstrated that
         concatenating VGG16 deep features with classical HSV color moments and
         GLCM texture statistics improved classification to 93\% over unimodal
         baselines.
   \item \textbf{Multimodal Sensor Integration:} Abdelsalam and Sayed
-        (2026)\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026} introduced
+        (2026)~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026} introduced
         SkyFuseNet, using a Swin Transformer with an attention-pooling neck to
         prioritize the sky while applying cross-attention to fuse image features
         with concurrent ground-level chemical sensor telemetry (PM10, O3, CO,
         SO2, NO2), achieving an $R^2$ of 0.9981. In Thailand and India, Kamble
-        et al. (2025)\cite{kambleMobileImageDrivenPM252025} showed that pairing
+        et al. (2025)~\cite{kambleMobileImageDrivenPM252025} showed that pairing
         smartphone images (especially High Dynamic Range) with weather variables
         (temperature, humidity, wind) in an EfficientNet-BiLSTM improved
         estimation by over 20\%.
@@ -365,7 +363,7 @@ models emerged, fused physics and environmental telemetry to the deep backbones.
   %   3. "using Mie scattering physics across non-visible spectra" -> Simpler: "using infrared wavelengths beyond normal RGB vision to tell smoke/soot apart from harmless water vapour (humidity)".
   \item \textbf{Multispectral Eyes in the Sky:} Recognizing that 3-channel RGB
         cannot separate water vapor from soot, Lee and Moses Manova
-        (2025)\cite{leeEnhancingPM25Detection2025} deployed a drone with a
+        (2025)~\cite{leeEnhancingPM25Detection2025} deployed a drone with a
         5-band multispectral camera (capturing Near-Infrared and Red Edge bands)
         and a Double-Channel Ensemble Learning network (DCEL-PM2.5), using Mie
         scattering physics across non-visible spectra to estimate PM2.5
@@ -400,28 +398,28 @@ over the world.
   %     * "skewed, long-tailed pollution distributions" -> Simpler: "imbalanced datasets where clean-air days far outnumber rare, severely polluted days".
   %     * "Maximum Mean Discrepancy (MMD) domain adaptation to align feature distributions" -> Simpler: "a domain-adaptation loss (Maximum Mean Discrepancy, MMD) that forces image features from different cities to follow a similar distribution".
   \item \textbf{The Reality Check:} In Accra, Ghana, Nathvani et al.
-        (2023)\cite{nathvaniHereNowEvaluating2023} analysed 1.6 million
+        (2023)~\cite{nathvaniHereNowEvaluating2023} analysed 1.6 million
         street-level images with ResNeXt-101 and Gradient Boosting models. While
         same-site accuracy reached 70\%-90\%, accuracy dropped to 7\%-20\% on
         unseen locations.
   \item \textbf{Scenery Subtraction:} Han et al.
-        (2025)\cite{hanSmartCamAirDetectContrastiveApproach2025} tackled this in
-        Hong Kong with SmartCamAirDetect (ContraEst). By synthesizing and
+        (2025)~\cite{hanSmartCamAirDetectContrastiveApproach2025} tackled this
+        in Hong Kong with SmartCamAirDetect (ContraEst). By synthesizing and
         subtracting static background scenery via temporal median filtering,
         their contrastive model stripped out permanent buildings and focused on
         haze differentials, reducing error by 11.6\% to 14.2\%.
   \item \textbf{Foundation Models and Geolocation:} Byler et al.
-        (2025)\cite{bylerLocationGeneralizabilityImageBased2025} documented
+        (2025)~\cite{bylerLocationGeneralizabilityImageBased2025} documented
         performance collapse across 140,560 images from 15 US national parks:
         baseline ResNet101 models collapsed to 49.8\% on unseen parks (and 0\%
         on unhealthy air). By incorporating geolocation foundation models
         (GeoCLIP and SatCLIP), spatial embeddings restored generalizability
         across holdout parks.
   \item \textbf{Prototypes and Feature Alignment:} Mohan et al.
-        (2025)\cite{mohanDeepLearningBasedPM252025} addressed skewed,
+        (2025)~\cite{mohanDeepLearningBasedPM252025} addressed skewed,
         long-tailed pollution distributions across Delhi by combining 125
         pre-trained CNN backbones with synthetic oversampling (SMOTER). Finally,
-        Wang et al. (2026)\cite{wangPrototypeFeatureRepresentationGuided2026}
+        Wang et al. (2026)~\cite{wangPrototypeFeatureRepresentationGuided2026}
         introduced PFRML, uniting a CNN-Transformer ensemble with prototype
         clustering and Maximum Mean Discrepancy (MMD) domain adaptation to align
         feature distributions and maintain correlation across cross-country
@@ -465,10 +463,10 @@ over the world.
 In this section we will deep dive on the two papers that we took inspiration
 from and will be hilighiting the top 3 points from each paper. ''A Lightweight
 Air Quality Monitoring Method Based on Multiscale Dilated Convolutional Neural
-Network'' by Wang et al. (2024)~\cite{wangLightweightAirQuality2024} and
+Network'' by Wang et al. (2024)~~\cite{wangLightweightAirQuality2024} and
 ''Prototype Feature Representation-Guided Multitask Learning Framework for
 Image-Based \pmtwofive{} Concentration Monitoring'' by Wang et al (2026)~
-\cite{wangPrototypeFeatureRepresentationGuided2026}.
+~\cite{wangPrototypeFeatureRepresentationGuided2026}.
 
 \subsection{
   A Lightweight Air Quality Monitoring Method Based on Multiscale Dilated
@@ -810,7 +808,7 @@ transfer equations as the next frontier for domain-invariant estimation.
 % =====================================================================
 % \subsection{Atmospheric scattering and haze cues}
 % Image-based \pmtwofive{} estimation builds on the standard atmospheric
-% scattering model from image dehazing \cite{he2011darkchannel}. For a pixel $x$,
+% scattering model from image dehazing ~\cite{he2011darkchannel}. For a pixel $x$,
 % \begin{equation}
 %   I(x) = J(x)\,t(x) + A\,\bigl(1 - t(x)\bigr), \qquad t(x) = e^{-\beta\, d(x)},
 %   \label{eq:scatter}
@@ -827,19 +825,19 @@ transfer equations as the next frontier for domain-invariant estimation.
 % Recent IEEE papers in this area fall into three groups. Handcrafted pipelines
 % compute haze descriptors (dark channel, contrast, entropy, Gabor moments) and
 % pass them to classical regressors or classifiers
-% \cite{marzaguiReviewImageQuality2024,yadavRoadsideTreeImageBased2025,razimiIntegratingDeepLearning2024a};
+% ~\cite{marzaguiReviewImageQuality2024,yadavRoadsideTreeImageBased2025,razimiIntegratingDeepLearning2024a};
 % they are lightweight and easy to inspect, though sensitive to scene changes.
 % Deep CNN approaches fine-tune ImageNet backbones directly on outdoor images
-% \cite{kumaar.bImageBasedAir2025,vermaImagebasedAirPollution2025,kaushalEvaluationDeepLearning2024,zhangAirQualityLevel2024,mohanDeepLearningBasedPM252025,chakrabortyCanImageTell2024},
+% ~\cite{kumaar.bImageBasedAir2025,vermaImagebasedAirPollution2025,kaushalEvaluationDeepLearning2024,zhangAirQualityLevel2024,mohanDeepLearningBasedPM252025,chakrabortyCanImageTell2024},
 % frequently reporting classification accuracies above 90\%. Multimodal and
 % multitask networks combine visual features with metadata or external sensor
 % measurements
-% \cite{abdelsalamSkyFuseNetCrossAttentionSwin2026,dohaDeepMultiTaskLearning2026,hanSmartCamAirDetectContrastiveApproach2025,leeEnhancingPM25Detection2025}.
+% ~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026,dohaDeepMultiTaskLearning2026,hanSmartCamAirDetectContrastiveApproach2025,leeEnhancingPM25Detection2025}.
 % Two IEEE Transactions papers directly inform our architecture choices. MDNet
 % uses multiscale dilated convolutions to cut parameter count by 87\% for mobile
-% use \cite{wangLightweightAirQuality2024}, while PFRML pairs a regression head
+% use ~\cite{wangLightweightAirQuality2024}, while PFRML pairs a regression head
 % with class prototypes on the unit hypersphere under a multitask loss
-% \cite{wangPrototypeFeatureRepresentationGuided2026}.
+% ~\cite{wangPrototypeFeatureRepresentationGuided2026}.
 
 % A recurring weakness across this literature is data leakage. Out of seventeen
 % recent papers we reviewed, fourteen split their datasets by individual image
@@ -847,15 +845,15 @@ transfer equations as the next frontier for domain-invariant estimation.
 % stationary camera to appear in both training and test sets. Kamble et al.
 % demonstrated how severe this effect is: randomly shuffling frames from one
 % time-lapse camera raised the correlation from $-0.22$ to $0.91$
-% \cite{kambleMobileImageDrivenPM252025}. Nathvani et al. observed that a model
+% ~\cite{kambleMobileImageDrivenPM252025}. Nathvani et al. observed that a model
 % trained on fixed sites in Accra dropped to near-chance accuracy on an unseen
-% site \cite{nathvaniHereNowEvaluating2023}, and Byler et al. reported accuracy
+% site ~\cite{nathvaniHereNowEvaluating2023}, and Byler et al. reported accuracy
 % falling from 80\% at seen national parks to 30--66\% at held-out parks
-% \cite{bylerLocationGeneralizabilityImageBased2025}. Several studies also feed
+% ~\cite{bylerLocationGeneralizabilityImageBased2025}. Several studies also feed
 % concurrent station measurements into the network, allowing it to bypass the
-% image \cite{abdelsalamSkyFuseNetCrossAttentionSwin2026}, or apply colour-jitter
+% image ~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026}, or apply colour-jitter
 % augmentation that alters the haze signal itself
-% \cite{bylerLocationGeneralizabilityImageBased2025}. In our experiments, we
+% ~\cite{bylerLocationGeneralizabilityImageBased2025}. In our experiments, we
 % therefore enforce grouped splits, evaluate on a held-out unseen-region subset,
 % and avoid colour or contrast augmentations.
 
@@ -863,63 +861,63 @@ transfer equations as the next frontier for domain-invariant estimation.
 % Reported metrics across recent papers are high yet difficult to compare. Five
 % reviewed studies use the same Kaggle India-Nepal dataset of 12,240 photos from
 % eight locations and report six-class accuracies between 85\% and 96\%
-% \cite{dohaDeepMultiTaskLearning2026,abdelsalamSkyFuseNetCrossAttentionSwin2026,kumaar.bImageBasedAir2025,vermaImagebasedAirPollution2025,razimiIntegratingDeepLearning2024a}.
+% ~\cite{dohaDeepMultiTaskLearning2026,abdelsalamSkyFuseNetCrossAttentionSwin2026,kumaar.bImageBasedAir2025,vermaImagebasedAirPollution2025,razimiIntegratingDeepLearning2024a}.
 % Because all five split at the image level, the same cameras appear in both
 % splits. Verma et al. apply class balancing and augmentation prior to splitting
-% \cite{vermaImagebasedAirPollution2025}, Razimi et al. report validation accuracy
-% with no separate test set \cite{razimiIntegratingDeepLearning2024a}, and Kumaar
+% ~\cite{vermaImagebasedAirPollution2025}, Razimi et al. report validation accuracy
+% with no separate test set ~\cite{razimiIntegratingDeepLearning2024a}, and Kumaar
 % and Deepak report 85\% test accuracy despite validation curves staying near
-% 60--67\% \cite{kumaar.bImageBasedAir2025}.
+% 60--67\% ~\cite{kumaar.bImageBasedAir2025}.
 
 % Single-camera studies produce even higher scores because the scene background
 % remains constant. Zhang et al. obtain 90.65\% on 2,622 images from one station
 % camera while tuning hyperparameters on the test set
-% \cite{zhangAirQualityLevel2024}. Chakraborty et al. reach $R^2=0.93$ using
+% ~\cite{zhangAirQualityLevel2024}. Chakraborty et al. reach $R^2=0.93$ using
 % manually selected regions from a single CCTV camera
-% \cite{chakrabortyCanImageTell2024}, Mohan et al. report $R^2\approx0.96$ on
+% ~\cite{chakrabortyCanImageTell2024}, Mohan et al. report $R^2\approx0.96$ on
 % 244--499 images per site with apparent oversampling before cross-validation
-% \cite{mohanDeepLearningBasedPM252025}, and Kaushal et al. report 97.87\% on a
-% 90-image test split \cite{kaushalEvaluationDeepLearning2024}. Such setups do not
+% ~\cite{mohanDeepLearningBasedPM252025}, and Kaushal et al. report 97.87\% on a
+% 90-image test split ~\cite{kaushalEvaluationDeepLearning2024}. Such setups do not
 % indicate how a model behaves on a photograph from a new street.
 
 % Multimodal benchmarks exhibit similar pitfalls. SkyFuseNet reports $R^2=0.998$,
 % yet its tabular inputs include concurrent PM$_{10}$ readings, and its own
 % ablation shows an RMSE of 6.05\,\textmu g/m$^3$ from sensors alone compared with
 % 158.95\,\textmu g/m$^3$ from the image alone
-% \cite{abdelsalamSkyFuseNetCrossAttentionSwin2026}. Doha et al. report that
+% ~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026}. Doha et al. report that
 % physical descriptors add two to four percentage points over ResNet-50, while
 % their regression error of 31.5\,\textmu g/m$^3$ exceeds the width of several
 % AQI bins that they classify at 95\% accuracy
-% \cite{dohaDeepMultiTaskLearning2026}.
+% ~\cite{dohaDeepMultiTaskLearning2026}.
 
 % Studies using spatial holdouts report much lower scores. At held-out national
 % parks, Byler et al. never classify an ``Unhealthy'' image correctly, and their
-% ground truth is ozone-based \cite{bylerLocationGeneralizabilityImageBased2025}.
+% ground truth is ozone-based ~\cite{bylerLocationGeneralizabilityImageBased2025}.
 % SmartCamAirDetect relies on ten fixed traffic cameras in Hong Kong
-% \cite{hanSmartCamAirDetectContrastiveApproach2025}, whereas the 99.6\% accuracy
+% ~\cite{hanSmartCamAirDetectContrastiveApproach2025}, whereas the 99.6\% accuracy
 % reported by Lee and Manova comes from multispectral drone imagery with an
-% unreported split \cite{leeEnhancingPM25Detection2025}. Furthermore, papers mix
+% unreported split ~\cite{leeEnhancingPM25Detection2025}. Furthermore, papers mix
 % Chinese and US EPA scales, three to six classes, \textmu g/m$^3$ versus AQI,
 % and accuracy versus $R^2$, preventing direct numerical comparison. Higher errors
 % on unseen stations are expected when spatial leakage is removed. Smartphone
 % evidence is also scarce: only Kamble et al. evaluate smartphone images, captured
-% from one fixed viewpoint \cite{kambleMobileImageDrivenPM252025}.
+% from one fixed viewpoint ~\cite{kambleMobileImageDrivenPM252025}.
 
 % \subsection{Lightweight and mobile-oriented models}
 % Only a small fraction of studies explicitly target smartphones. Kamble et al.
 % pair EfficientNet features with smartphone photography and compare HDR against
 % non-HDR capture, noting that HDR tone mapping weakens the linear correlation
-% with \pmtwofive{} \cite{kambleMobileImageDrivenPM252025}. MDNet targets model
-% size as a primary deployment obstacle \cite{wangLightweightAirQuality2024}.
+% with \pmtwofive{} ~\cite{kambleMobileImageDrivenPM252025}. MDNet targets model
+% size as a primary deployment obstacle ~\cite{wangLightweightAirQuality2024}.
 % Neither paper combines unseen-location evaluation with measured on-device
-% compute and memory costs. MobileNetV3 \cite{howard2019mobilenetv3} remains a
+% compute and memory costs. MobileNetV3 ~\cite{howard2019mobilenetv3} remains a
 % widely deployed lightweight backbone supported directly in Core ML and
 % TensorFlow Lite.
 
 % \subsection{Vision-language and frontier models}
 % Multimodal foundation models have only recently been explored for air quality.
 % Vahdatpour et al. pair BLIP-2 with a diffusion model to classify and visualise
-% sky images \cite{vahdatpourForecastingVisualizingAir2025}, but still use a
+% sky images ~\cite{vahdatpourForecastingVisualizingAir2025}, but still use a
 % trained CNN for the actual estimate. We are not aware of prior work measuring
 % zero-shot AQI estimation by current frontier models on street-level photographs
 % or comparing them directly against specialised on-device networks on the same
@@ -941,15 +939,15 @@ transfer equations as the next frontier for domain-invariant estimation.
 \subsection{Global smartphone ownership}
 
 Worldwide, 84\% of people aged ten and over own a mobile phone
-\cite{itu2026facts}, and 4.6 billion use their own smartphone for mobile
-internet \cite{gsma2026somic}. Smartphones account for 7.41 of the 8.83 billion
-active mobile subscriptions \cite{ericsson2025mobility}, split roughly into one
-quarter iOS and three quarters Android \cite{counterpoint2026installed,
+~\cite{itu2026facts}, and 4.6 billion use their own smartphone for mobile
+internet ~\cite{gsma2026somic}. Smartphones account for 7.41 of the 8.83 billion
+active mobile subscriptions ~\cite{ericsson2025mobility}, split roughly into one
+quarter iOS and three quarters Android ~\cite{counterpoint2026installed,
 statcounter2026os}. Virtually all of these devices carry a rear camera, and new
 % [PEER REVIEW - GRAMMAR & SIMPLIFY]:
 %   - "commonly ship 50-megapixel main sensors" -> "commonly ship with 50-megapixel main sensors"
 %   - "that bin pixels into 12-megapixel outputs" -> Not everyone in CI knows what "pixel binning" is. You could say: "that combine $2\times2$ pixel blocks ('pixel binning') into 12-megapixel photos."
-handsets commonly ship 50-megapixel main sensors \cite{omdia2025cameras,
+handsets commonly ship 50-megapixel main sensors ~\cite{omdia2025cameras,
 counterpoint2024camera} that bin pixels into 12-megapixel outputs. Software
 requiring only a standard camera photo can therefore reach far more users than
 dedicated air-quality hardware.
@@ -963,33 +961,33 @@ Smartphone JPEGs differ substantially from raw sensor readings. Before saving an
 image, the image signal processor (ISP) performs demosaicing, white-balance
 estimation, multi-frame HDR merging, local tone mapping, sharpening, and
 saturation boosts. Google's HDR+ pipeline includes an explicit \emph{dehaze}
-stage that darkens shadow pixels \cite{hasinoff2016hdrplus}, directly modifying
+stage that darkens shadow pixels ~\cite{hasinoff2016hdrplus}, directly modifying
 the dark channel and contrast cues in Eq.~\eqref{eq:scatter}. Colour rendering
 also varies across manufacturers for the exact same scene
-\cite{wang2023smartphonecolor}, and HDR processing reduces correlation with
-\pmtwofive{} \cite{kambleMobileImageDrivenPM252025}. Because of this camera
+~\cite{wang2023smartphonecolor}, and HDR processing reduces correlation with
+\pmtwofive{} ~\cite{kambleMobileImageDrivenPM252025}. Because of this camera
 variability, training data needs wide device diversity, which PM25Vision
 provides through crowdsourced dashcam and phone imagery. Colour, brightness, and
 contrast augmentations should be omitted so the model retains sensitivity to
-real haze appearance \cite{bylerLocationGeneralizabilityImageBased2025}, and
+real haze appearance ~\cite{bylerLocationGeneralizabilityImageBased2025}, and
 relative cues such as contrast loss between near and far objects remain more
 stable across devices than absolute colour.
 
 \subsection{Hardware profile of active devices}
 
 Smartphones in everyday use lag behind newly shipped models. Average replacement
-cycles sit around 43 months \cite{counterpoint2025replacement}, leaving the
-median active phone over two years old \cite{russell2025inequality}, while a
+cycles sit around 43 months ~\cite{counterpoint2025replacement}, leaving the
+median active phone over two years old ~\cite{russell2025inequality}, while a
 memory-price spike drove global shipments down 22\% year on year in Q3 2026
-\cite{idc2026q3}. Phones shipped in 2025 averaged 8.4\,GB of RAM
-\cite{counterpoint2026dram}, though public installed-base RAM statistics do not
+~\cite{idc2026q3}. Phones shipped in 2025 averaged 8.4\,GB of RAM
+~\cite{counterpoint2026dram}, though public installed-base RAM statistics do not
 exist; even AnTuTu benchmark users, who skew towards newer hardware, still
-include 7.6\% on 4\,GB or less \cite{antutu2026ram}. Compute varies across a
+include 7.6\% on 4\,GB or less ~\cite{antutu2026ram}. Compute varies across a
 much wider range. On AI Benchmark, a common budget chip such as the
 Snapdragon~680 scores 92 compared with 20,726 for the 2025 flagship Snapdragon~8
-Elite \cite{aibenchmark2026ranking}. At roughly the 75th percentile of active
+Elite ~\cite{aibenchmark2026ranking}. At roughly the 75th percentile of active
 hardware sits a mid-2023 Galaxy~A24 carrying two Cortex-A76 cores, six
-Cortex-A55 cores, and 4--8\,GB of RAM \cite{russell2025inequality}.
+Cortex-A55 cores, and 4--8\,GB of RAM ~\cite{russell2025inequality}.
 
 % [PEER REVIEW - CLARITY FOR FELLOW STUDENTS]:
 %   - When I first read "NPU", "LiteRT's NPU delegate", and "Java heap", I had to pause and think.
@@ -998,15 +996,15 @@ Cortex-A55 cores, and 4--8\,GB of RAM \cite{russell2025inequality}.
 %     * Note briefly that "LiteRT (formerly TensorFlow Lite)" is Google's on-device ML runtime and an "NPU delegate" is the driver plugin that offloads neural network math from the CPU to a dedicated AI chip.
 Dedicated NPUs cannot be relied upon across Android devices. Google deprecated
 the Neural Networks API in Android~15, and LiteRT's NPU delegate requires
-Android~12 (API~31) on a 64-bit build \cite{litert2026}, whereas CPU execution
+Android~12 (API~31) on a 64-bit build ~\cite{litert2026}, whereas CPU execution
 runs almost everywhere (Fig.~\ref{fig:devices}a). GPU APIs are widely present,
 with 88.8\% of Google Play devices supporting Vulkan~1.1 and 98.2\% supporting
-OpenGL ES~3.2 \cite{android2025dashboard}. On iOS, 79\% of active iPhones run
+OpenGL ES~3.2 ~\cite{android2025dashboard}. On iOS, 79\% of active iPhones run
 iOS~26, guaranteeing at least an A13 processor and Neural Engine access via Core
-ML \cite{apple2026adoption}. Per-app memory is also bounded, with Android
+ML ~\cite{apple2026adoption}. Per-app memory is also bounded, with Android
 guaranteeing 128--256\,MB of Java heap on typical screen densities
-\cite{android16cdd} and Android~17's memory limiter capping foreground apps at
-2\,GB on 4\,GB phones \cite{android2026memorylimiter}.
+~\cite{android16cdd} and Android~17's memory limiter capping foreground apps at
+2\,GB on 4\,GB phones ~\cite{android2026memorylimiter}.
 
 \subsection{Target device specification}
 
@@ -1025,7 +1023,7 @@ single-photo inference taking tens of milliseconds on a single performance core.
 
 \subsection{PM25Vision dataset and cleaning}
 
-PM25Vision \cite{pm25vision2025} links crowdsourced daytime street-level
+PM25Vision ~\cite{pm25vision2025} links crowdsourced daytime street-level
 photographs to \pmtwofive{} AQI values from nearby monitoring stations. The
 photos were collected between 2014 and 2025 across varied dashcams and
 smartphones at 1024$\times$768 or 1024$\times$576 resolution, with roughly half
@@ -1038,7 +1036,7 @@ AQI scores between 1 and 530 spanning six bins: Good (0--50), Moderate
 %   - [STUDENT QUESTION]: What does "collapsed multi-station duplicates using the median AQI" mean? Does it mean the dataset had the exact same image file linked to multiple nearby stations with different AQI numbers? Adding "(where the same image was paired with multiple nearby stations)" would make that 100% clear!
 Very Unhealthy (201--300), and Hazardous ($>$300). The US EPA AQI is a
 piecewise-linear mapping of 24-hour \pmtwofive{} concentration
-\cite{epa2024aqi}, and we predict AQI directly because that is the scale shown
+~\cite{epa2024aqi}, and we predict AQI directly because that is the scale shown
 to end users.
 
 Deterministic cleaning was implemented in notebook~1 and
@@ -1170,7 +1168,7 @@ and date. We encode latitude $\varphi$, longitude $\lambda$, and month $m$ as
 placing coordinates on the unit sphere and wrapping December smoothly into
 January. Concurrent air-station measurements are excluded because a standalone
 phone has no access to them and models given sensor inputs ignore the photograph
-\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026}.
+~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026}.
 
 % =====================================================================
 \section{Models}
@@ -1217,14 +1215,14 @@ epochs respectively.
 \subsection{Pretrained MobileNetV3-Small}
 
 MobileNetV3-S replaces the classification head of an ImageNet-pretrained
-MobileNetV3-Small \cite{howard2019mobilenetv3} with a single scalar regression
+MobileNetV3-Small ~\cite{howard2019mobilenetv3} with a single scalar regression
 output (1.52\,M parameters). It trains for 30 epochs under MSE loss with AdamW
 (learning rate $10^{-3}$, weight decay $10^{-4}$), three warm-up epochs, cosine
 decay, gradient clipping at 1.0, and batch size 32. It is our main image-only
 reference.
 
 % [PEER REVIEW - GRAMMAR & VERY DENSE / COMPLEX PARAGRAPH (Section VI-D)]:
-%   1. Grammar (line 957): "adapts the architecture of \cite{...}" -> Don't use a citation number as a noun ("of [11]"). Write: "adapts the PFRML architecture of Wang et al.~\cite{...}".
+%   1. Grammar (line 957): "adapts the architecture of ~\cite{...}" -> Don't use a citation number as a noun ("of [11]"). Write: "adapts the PFRML architecture of Wang et al.~~\cite{...}".
 %   2. [TOO COMPLEX / SIMPLIFY]: As a fellow CI student, this paragraph was the hardest part of the paper to digest because every sentence introduces 3 new mathematical mechanisms!
 %      Here is how you can explain the key pieces in simpler words:
 %      - "196 spatial tokens" -> Explain that a $14 \times 14$ grid has $14 \times 14 = 196$ spatial patches (tokens).
@@ -1235,7 +1233,7 @@ reference.
 \subsection{PFRML}
 
 PFRML full adapts the architecture of
-\cite{wangPrototypeFeatureRepresentationGuided2026} onto the same MobileNetV3-S
+~\cite{wangPrototypeFeatureRepresentationGuided2026} onto the same MobileNetV3-S
 backbone. Feature maps from four backbone stages are projected via $1 \times 1$
 convolutions to $D{=}224$ channels, resampled onto a $14 \times 14$ grid, and
 summed inside the Dimension Consistency Module (DCM). A two-layer, four-head
@@ -1322,9 +1320,9 @@ command-line agents in non-interactive print mode, using standard user
 subscriptions instead of API keys:
 \begin{itemize}
   \item Claude Code CLI (\texttt{claude -p}) running \texttt{claude-opus-5-5}
-        \cite{anthropic2026claude};
+        ~\cite{anthropic2026claude};
   \item Google's Antigravity CLI (\texttt{agy -p}) running
-        \texttt{gemini-4-argon-medium} \cite{google2026gemini}.
+        \texttt{gemini-4-argon-medium} ~\cite{google2026gemini}.
 \end{itemize}
 For each photo, the agent opens the image file and returns a schema-validated
 JSON object containing an integer AQI in $[0,500]$, an EPA category, a
@@ -1863,12 +1861,12 @@ camera-phone users (Fig.~\ref{fig:devices}).
   \includegraphics[width=\textwidth]{figures/final_devices.png}
   \caption{
     (a) Share of Google Play devices running each Android version or newer,
-    October 2026 \cite{heise2026android}; LiteRT's CPU path runs on
+    October 2026 ~\cite{heise2026android}; LiteRT's CPU path runs on
     Android~8.1+. (b) RAM of phones tested with AnTuTu in Q2 2026
-    \cite{antutu2026ram}, a sample biased towards new phones. (c) Memory each
+    ~\cite{antutu2026ram}, a sample biased towards new phones. (c) Memory each
     model needs (fp16 weights plus the activation upper bound) against the
-    minimum app heap Android guarantees \cite{android16cdd} and the app limit on
-    a 4\,GB phone \cite{android2026memorylimiter}.
+    minimum app heap Android guarantees ~\cite{android16cdd} and the app limit
+    on a 4\,GB phone ~\cite{android2026memorylimiter}.
   }
   \label{fig:devices}
 \end{figure*}
@@ -1881,7 +1879,7 @@ ResSE, the heaviest network in memory, peaks at 70\,MB.
 
 Compute latency is tighter on low-end CPUs, though still comfortable for the
 MobileNetV3-based models. MobileNetV3-Small runs in 15.8\,ms in fp32 on a single
-big core of a 2016 Pixel~1 \cite{howard2019mobilenetv3}. Since Fusion R1 uses
+big core of a 2016 Pixel~1 ~\cite{howard2019mobilenetv3}. Since Fusion R1 uses
 1.42 times those FLOPs and current budget Cortex-A73 to A76 performance cores
 match or exceed that 2016 chip, single-photo inference should finish in a few
 tens of milliseconds, and would remain well under one second even on a device
@@ -1896,7 +1894,7 @@ and linear layers) supported by both LiteRT and Core ML, though we have not yet
 executed the export step. Running on LiteRT's CPU delegate covers Android~8.1
 and newer (98.6\% of Google Play devices) without depending on NPU delegates
 restricted to 64-bit Android~12+ builds with supported accelerators
-\cite{litert2026}.
+~\cite{litert2026}.
 
 Taken together, Fusion R1 shipped as a 3.85\,MB fp16 package for LiteRT and Core
 ML is the clearest deployment candidate, combining the lowest offline MAE with a
