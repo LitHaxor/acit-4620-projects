@@ -108,9 +108,10 @@ therefore provide coarse local readings wherever someone has a phone
 ~\cite{wangLightweightAirQuality2024, kambleMobileImageDrivenPM252025}.
 
 Existing image-based approaches commonly rely on server-side models or evaluate
-on images from a single stationary camera, which inflates reported accuracy
-~\cite{bylerLocationGeneralizabilityImageBased2025,
-nathvaniHereNowEvaluating2023}. Here we focus on lightweight models that run
+on images from a single stationary camera, which
+\cite{bylerLocationGeneralizabilityImageBased2025,
+nathvaniHereNowEvaluating2023} show inflates reported accuracy compared to
+unseen locations. Here we focus on lightweight models that run
 completely offline on mainstream smartphones and estimate the US EPA Air Quality
 Index (AQI) from a single street-level photograph captured anywhere. Running
 locally keeps the photographs and GPS coordinates on the device, works where
@@ -286,11 +287,12 @@ world?
         haze differentials, reducing error by 11.6\% to 14.2\%.
   \item \textbf{Foundation Models and Geolocation:} Byler et
         al.~\cite{bylerLocationGeneralizabilityImageBased2025} documented
-        performance collapse across 140,560 images from 15 US national parks:
+        performance collapse across 140,560 images from 15 US national parks
+        (whose AQI labels are based primarily on O$_3$ rather than \pmtwofive{}):
         baseline ResNet101 models collapsed to 49.8\% on unseen parks (and 0\%
-        on unhealthy air). By incorporating geolocation foundation models
-        (GeoCLIP and SatCLIP), spatial embeddings restored generalisability
-        across holdout parks.
+        on unhealthy air). Incorporating geolocation foundation models
+        (GeoCLIP and SatCLIP) improved overall unseen-park accuracy (to 60.6\%),
+        though Unhealthy-category accuracy remained 0\%.
   \item \textbf{Prototypes and Feature Alignment:} Mohan et
         al.~\cite{mohanDeepLearningBasedPM252025} addressed skewed, imbalanced
         \pmtwofive{} distributions across three New Delhi locations by
@@ -478,8 +480,8 @@ datasets.
 \subsection{Global smartphone ownership}
 
 Worldwide, 84\% of people aged ten and over own a mobile
-phone~\cite{itu2026facts}, and 4.6 billion use their own smartphone for mobile
-internet~\cite{gsma2026somic}. Smartphones account for 7.41 of the 8.83 billion
+phone~\cite{itu2026facts}, and 4.8 billion use their own mobile device for
+mobile internet~\cite{gsma2026somic}. Smartphones account for 7.41 of the 8.83 billion
 active mobile subscriptions~\cite{ericsson2025mobility}, split roughly into one
 quarter iOS and three quarters Android~\cite{counterpoint2026installed,
 statcounter2026os}. Virtually all of these devices carry a camera, and new
@@ -708,7 +710,8 @@ and date. We encode latitude $\varphi$, longitude $\lambda$, and month $m$ as
 \end{equation}
 placing coordinates on the unit sphere and wrapping December smoothly into
 January. Concurrent air-station measurements are excluded because a standalone
-phone has no access to them and models given sensor inputs ignore the photograph
+phone has no access to them and models given sensor inputs rely overwhelmingly
+on the sensor readings rather than the photograph
 ~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026}.
 
 \section{Models}
