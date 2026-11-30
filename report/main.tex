@@ -760,6 +760,29 @@ output (1.52\,M parameters). It trains for 30 epochs under MSE loss with AdamW
 decay, gradient clipping at 1.0, and batch size 32. It is our main image-only
 reference.
 
+Fig.~\ref{fig:convexplain} shows what one convolution in this backbone
+computes, using a real first-layer kernel of the trained Fusion R1, which
+shares the same backbone.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/final_conv_explainer.png}
+  \caption{
+    One convolution in Fusion R1's first layer, with real values. Top: the
+    hazy test photo, the first layer's output (the filter used below in front;
+    the yellow box marks its response to the yellow patch), deeper blocks, and
+    the final prediction (AQI 371, Hazardous). Bottom: a $7 \times 7$ patch
+    $X$ of the photo's red channel, the red-channel part of a learned
+    $3 \times 3$ kernel $H$, and the output $X * H$ with stride 2; the green
+    cell is the sum of the blue window multiplied element-wise by $H$. For
+    readability, $X$ shows raw 0--255 values; inside the network the pixels are
+    normalised first, the results of the three colour channels are added, and
+    batch normalisation and an activation follow. As in CNN libraries, $H$ is
+    applied without flipping (cross-correlation).
+  }
+  \label{fig:convexplain}
+\end{figure*}
+
 \subsection{PFRML}
 
 PFRML full adapts~\cite{wangPrototypeFeatureRepresentationGuided2026} onto the
@@ -842,6 +865,24 @@ curves for all five image-based neural models.
     frontier model through its command-line agent.
   }
   \label{fig:pipeline}
+\end{figure*}
+
+Fig.~\ref{fig:arch3d} draws Fusion R1 layer by layer for one test photo; each
+block shows real activations of the trained model.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/final_architecture_3d.png}
+  \caption{
+    Fusion R1 for one hazy test photo (true and predicted AQI 371). Each block
+    gives the layer's output size and shows real activations: the channels with
+    the largest spatial spread, and for the DCM the mean over all 224 channels.
+    The four taps are each mapped to 224 channels by a $1 \times 1$
+    convolution, resized to $14 \times 14$, and summed; the Transformer turns
+    the 196 positions into one 224-value summary $\chi$, which the main head
+    combines with the GPS and month embedding $m$.
+  }
+  \label{fig:arch3d}
 \end{figure*}
 
 \section{Frontier Models as Zero-Shot Estimators}
@@ -1393,6 +1434,52 @@ whereas open overcast sky (Fig.~\ref{fig:filters}) is ambiguous on its own.
     photos.
   }
   \label{fig:occlusion}
+\end{figure*}
+
+\subsection{Learned kernels and feature maps}
+
+Fig.~\ref{fig:kernels}a compares Fusion R1's sixteen first-layer kernels with
+the ImageNet weights it started from. Training on PM25Vision changed them very
+little: the median kernel moved by 2.5\% of its norm (at most 14\%), and every
+kernel keeps a cosine similarity of at least 0.99 with its starting point; the
+plain MobileNetV3-S changed by a similar amount (median 2.7\%). The network
+therefore keeps ImageNet's general colour and edge detectors and adapts to haze
+in its deeper layers.
+
+The from-scratch CNNs learn their first layer from random weights and receive
+the five haze maps of Section~\ref{sec:data}-C as extra input channels
+(Fig.~\ref{fig:kernels}b). To compare channels with different value ranges, we
+multiply each channel's mean absolute first-layer weight by its standard
+deviation over 400 training photos. By this measure, HazeCNN puts 63\% of its
+first-layer reliance on the haze maps and 37\% on the raw colours, and ResSE
+61\% and 39\% (Fig.~\ref{fig:kernels}c). Edge strength is the most used single
+input in both models (34\% and 23\%), while local contrast is barely used (3\%
+and 4\%), although the two had almost the same correlation with AQI in
+Section~\ref{sec:data}-C.
+
+The activations in Fig.~\ref{fig:arch3d} show early layers responding to edges
+and small bright objects, such as the traffic lights in that photo, and later
+layers to large regions of the scene. Averaged over all 2,920 test photos,
+however, the fused $14 \times 14$ map is almost equally strong in the top,
+middle, and bottom thirds of the image (35\%, 33\%, and 33\% of its mean
+activation), for clean (AQI $\le 50$) and polluted (AQI $> 200$) photos alike.
+Strong activation therefore does not show where the model looks for haze; the
+occlusion test above, which measures how the prediction changes, is the better
+guide.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/final_kernels.png}
+  \caption{
+    (a) Fusion R1's sixteen first-layer $3 \times 3$ RGB kernels at the ImageNet
+    start and after training, with each kernel's relative change. (b) HazeCNN's
+    sixteen strongest first-layer $5 \times 5$ kernels, one row per input
+    channel (red: positive, blue: negative weight). (c) Share of first-layer
+    reliance per input channel, measured as mean absolute weight times the
+    channel's standard deviation, for HazeCNN and ResSE; blue bars are the haze
+    maps.
+  }
+  \label{fig:kernels}
 \end{figure*}
 
 \section{Deployment Feasibility and Model Selection (RQ4)}
