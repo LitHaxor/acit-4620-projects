@@ -752,20 +752,8 @@ reference.
 
 \subsection{PFRML}
 
-PFRML full adapts the architecture
-of~\cite{wangPrototypeFeatureRepresentationGuided2026} onto the same
-MobileNetV3-S backbone. Feature maps from four backbone stages are projected via
-$1 \times 1$ convolutions to $D{=}224$ channels, resampled onto a $14 \times 14$
-grid, and summed inside the Dimension Consistency Module (DCM). A two-layer,
-four-head Transformer then aggregates the 196 spatial tokens into an image
-representation $\chi \in \mathbb{R}^{224}$. Six unit-hypersphere class
-prototypes $p_k$, updated by exponential moving average, yield class
-probabilities
-$P(k \mid \chi) = \operatorname{softmax}_k\bigl( \cos(\chi,p_k)/\tau \bigr)$,
-and the regression head takes $\chi$ concatenated with the weighted prototype
-$\sum_k P(k \mid \chi)\,p_k$. Training runs for 30 epochs under PFRML full
-adapts~\cite{wangPrototypeFeatureRepresentationGuided2026} onto the same
-MobileNetV3-S backbone instead of the heavier ResNet50 used in
+PFRML full adapts~\cite{wangPrototypeFeatureRepresentationGuided2026} onto the
+same MobileNetV3-S backbone instead of the heavier ResNet50 used in
 Section~\ref{sec:extlit}. Feature maps from four backbone stages are projected
 with $1 \times 1$ convolutions to $D{=}224$ channels, resized to a
 $14 \times 14$ grid, and added together inside the Dimension Consistency Module
@@ -781,10 +769,6 @@ and the regression head takes $\chi$ joined with the probability-weighted
 prototype $\sum_k P(k \mid \chi)\,p_k$. Training runs for 30 epochs under
 $\mathcal{L} = \mathcal{L}_{\mathrm{CE}}^{\epsilon} + \beta\,\mathcal{L}_{\mathrm{MSE}}$
 with label smoothing $\epsilon{=}0.1$, $\beta{=}0.5$, and class weights
-$w_k \propto N_k^{-0.5}$. The full configuration enables attention pooling over
-the Transformer tokens and a sigmoid-gated physics prior built from four optical
-scalars: luminance entropy, RMS contrast, dark-channel transmission $t$, and
-extinction $-\ln t$. $w_k \propto N_k^{-0.5}$ (where $N_k$ is the number of
 $w_k \propto N_k^{-0.5}$ (where $N_k$ is the number of training photos in class
 $k$, giving rarer polluted classes more weight). Compared with Wang et al., we
 also skip MMD domain adaptation and add two extras in the full setup: attention
@@ -794,10 +778,7 @@ dark-channel transmission $t$, and extinction $-\ln t$).
 
 \subsection{Fusion R1}
 
-Fusion R1 retains the DCM and Transformer from PFRML, drops the prototype branch
-after cross-validation showed it hurt regression error, and adds the metadata
-branch (Fig.~\ref{fig:pipeline}A). Writing $B$ for the backbone, $N$ for the DCM
-neck, $T$ for the Transformer, and $g$ for the metadata encoder: Fusion R1
+Fusion R1
 (where ``R1'' stands for Rung~1 of our PFRML ablation ladder: DCM and
 Transformer without the prototype branch, after cross-validation showed
 prototypes hurt regression error) adds the metadata branch on top of that visual
@@ -819,7 +800,6 @@ visual encoder to remain informative on its own:
 \end{equation}
 Fusion R1 totals 2.02\,M parameters and uses the same optimiser schedule as
 MobileNetV3-S for 7 epochs, chosen beforehand from spatial-cluster
-cross-validation curves. At evaluation time we also test setting $m$ to zero
 cross-validation curves. It needed far fewer epochs than MobileNetV3-S because
 the GPS and month inputs allow the model to fit training station locations
 quickly—in spatial-cluster CV, validation MAE was lowest at epoch~7 (45.7) and
@@ -1032,11 +1012,8 @@ and season and three-quarters of test images lie within 25~km of a training
 photo, predicting typical local AQI for that month works well near seen
 stations. Outside 25~km, however, Metadata MLP degrades to 48.6 MAE with
 $R^2 = -0.05$, worse than a constant predictor, whereas Fusion R1 holds 39.3
-($R^2 = 0.38$) and image-only MobileNetV3-S reaches 39.2. Zeroing the metadata
-input inside the trained Fusion R1 shows the same gap, adding 8.9 MAE on the
-full test set compared with 4.5 beyond 25~km. input inside the trained Fusion R1
-shows a similar pattern, adding 8.9 MAE on the full test set compared with 4.5
-beyond 25~km. However, because Fusion R1 was trained without metadata dropout,
+($R^2 = 0.38$) and image-only MobileNetV3-S reaches 39.2. Zeroing the metadata input inside the trained Fusion R1 shows a similar
+pattern, adding 8.9 MAE on the full test set compared with 4.5 beyond 25~km. However, because Fusion R1 was trained without metadata dropout,
 zeroing $m$ feeds the main head an all-zero vector it never saw during training,
 so that jump mixes true coordinate reliance with an unexpected zero input. A
 cleaner check is Fusion R1's built-in image-only auxiliary head (which was
@@ -1074,10 +1051,7 @@ seeds, the auxiliary head averages 42.2 MAE on the full test set (matching
 standalone MobileNetV3-S) and 32.4 beyond 100~km, where the main head averages
 40.0 (Fig.~\ref{fig:heads}). Zeroing the metadata vector into the main head
 performs far worse (44.6 to 55.0 across seeds) because the main head never
-encountered a zero metadata embedding during training. Switching from the main
-head to the auxiliary head beyond roughly 100~km therefore offers a zero-cost
-way to avoid stale regional priors, though the 100~km threshold was observed on
-the test set and needs verification on held-out Switching from the main head to
+encountered a zero metadata embedding during training. Switching from the main head to
 the auxiliary head beyond roughly 100~km (by checking the photo's GPS against
 the bundled training station coordinates, see Section~\ref{sec:deploy})
 therefore offers a zero-cost way to avoid relying on learned location patterns
@@ -1206,14 +1180,7 @@ Table~\ref{tab:frontier} and Fig.~\ref{fig:frontiermae} compare all four
 frontier agent configurations against our offline models on the shared 200-photo
 sample. When supplied with photo, GPS, and month, Claude Opus 5.5 reaches 28.9
 MAE and Gemini 4 Argon reaches 29.7, compared with 31.9 for Fusion R1 on the
-same subset. Neither gap reaches statistical significance ($-3.1$, CI [$-8.4$,
-2.0] for Claude; $-2.2$, CI [$-7.9$, 3.3] for Gemini), though both agents post
-the highest Spearman rank correlation (0.86) and exact bin accuracy (55\% and
-53\%). % [PEER REVIEW - SIMPLIFY STATISTICAL SHORTHAND]:
-Using the image alone, Claude (32.6) essentially matches Fusion R1 and
-outperforms MobileNetV3-S (37.1), with the latter gap narrowly crossing zero
-($-4.5$, CI [$-11.2$, 0.8]), while photo-only Gemini (40.1) trails Fusion R1
-significantly. same subset (lower than 35.6 on the full test set simply because
+same subset (lower than 35.6 on the full test set simply because
 of which 200 photos were sampled). Neither gap reaches statistical significance
 ($-3.1$, CI [$-8.4$, 2.0] for Claude; $-2.2$, CI [$-7.9$, 3.3] for Gemini),
 though both agents post the highest Spearman rank correlation (0.86) and exact
@@ -1347,9 +1314,8 @@ reuse buffers aggressively.
     parameter for fp32, fp16, and int8); we did not run int8 quantisation or
     measure int8 accuracy. Latency: median of 100 runs, one CPU thread, batch
     size~1, Apple M4 Pro (a laptop core, faster than a phone core). Last column:
-    change in full test-set MAE when the weights are stored in fp16 instead of
-    fp32. (laptop core, faster than a phone core). Last column: measured change
-    in full test-set MAE when the weights are cast to fp16 instead of fp32.
+    measured change in full test-set MAE when the weights are cast to fp16
+    instead of fp32.
   }
   \label{tab:footprint}
   \setlength{\tabcolsep}{5pt}
@@ -1373,9 +1339,7 @@ pushes its FLOPs to 17 times MobileNetV3-S, and ResSE requires 54 times as many.
 Fusion R1 adds only 42\% more FLOPs and roughly 2\,ms of latency over
 MobileNetV3-S while gaining 6.1 MAE points. PFRML matches Fusion R1's FLOP count
 yet runs four times slower because its physics gate and attention pooling
-dispatch many small operations. Quantising weights from fp32 to fp16 cuts Fusion
-R1's file size in half to 3.85\,MB while shifting test MAE by at most 0.11
-points across all models ($+0.03$ for Fusion R1). Storing the model weights as
+dispatch many small operations. Storing the model weights as
 16-bit numbers instead of standard 32-bit floats (fp16 versus fp32) cuts Fusion
 R1's file size in half to 3.85\,MB while shifting test MAE by at most 0.11
 points across all models ($+0.03$ for Fusion R1).
@@ -1394,9 +1358,6 @@ points across all models ($+0.03$ for Fusion R1).
 
 \subsection{Spatial sensitivity via occlusion}
 
-To verify which image regions drive predictions, we greyed out each cell of a
-$7 \times 7$ grid across 300 test photos and recorded the resulting shift in
-predicted AQI (Fig.~\ref{fig:occlusion}). Both Fusion R1 and MobileNetV3-S draw
 To verify which image regions drive predictions, we split each 224$\times$224
 photo into a $7 \times 7$ grid of 32$\times$32-pixel cells across 300 test
 photos, greyed out one cell at a time (49 masked passes per photo) using the
@@ -1437,11 +1398,7 @@ ResSE, the heaviest network in memory, peaks at 70\,MB.
 
 Compute latency is tighter on low-end CPUs, though still comfortable for the
 MobileNetV3-based models. MobileNetV3-Small runs in 15.8\,ms in fp32 on a single
-big core of a 2016 Pixel~1 ~\cite{howard2019mobilenetv3}. Since Fusion R1 uses
-1.42 times those FLOPs and current budget Cortex-A73 to A76 performance cores
-match or exceed that 2016 chip, single-photo inference should finish in a few
-tens of milliseconds, and would remain well under one second even on a device
-ten times slower. Under the same FLOP scaling, the from-scratch CNNs 1.42 times
+big core of a 2016 Pixel~1 ~\cite{howard2019mobilenetv3}. Since Fusion R1 uses 1.42 times
 those FLOPs (and ran only 1.25 times slower than MobileNetV3-S on our M4 Pro
 CPU: 11.5 versus 9.2\,ms) and current budget Cortex-A73 to A76 performance cores
 match or exceed that 2016 chip, single-photo inference should finish in a few
@@ -1512,11 +1469,7 @@ From a user-safety standpoint, misclassifying a severe smoke episode as ``Good''
 could encourage unsafe outdoor exertion. Any deployed tool should present
 estimates as indicative, show category uncertainty, and link to official
 monitoring feeds whenever connectivity is available, while keeping default
-inference local so user location stays on the phone. Looking ahead, validation
-tuning of the distance-aware head switch, distilling frontier photo + GPS +
-month outputs as soft labels on unlabelled imagery, and tail-aware training
-through sample reweighting or quantile regression are practical next steps to
-reduce hazardous-air underestimation. inference local so user location stays on
+inference local so user location stays on
 the phone. Looking ahead, three practical next steps could reduce how much we
 underestimate hazardous air: tuning the 100~km head switch on validation data,
 training our small model to imitate frontier-model predictions on unlabelled
