@@ -118,38 +118,30 @@ directly to quantify the trade-off between cloud and on-device inference.
 
 We investigate four research questions:
 \begin{itemize}
-  % [PEER REVIEW - GRAMMAR & CONSISTENCY (RQ1)]:
-  %   1. In the previous paragraph you said the models estimate "US EPA Air Quality Index (AQI)", and in Section V you explain you predict AQI rather than raw PM2.5 ug/m^3. Consider saying "estimate AQI (from PM2.5)" here for consistency.
-  %   2. "pre-trained ImageNet" -> ImageNet is a dataset, not a model! Change to "ImageNet pre-training" or "pre-trained ImageNet weights".
   \item \textbf{RQ1}: How accurately can lightweight offline models estimate AQI
         (from \pmtwofive{}) from a single photo, and how much do handcrafted
         haze filters, pre-trained ImageNet weights, and location/season metadata
         each contribute?
   \item \textbf{RQ2}: Do the models generalise to regions without training
         stations, or do they rely on memorising station locations?
-  % [PEER REVIEW - CLARITY / SIMPLIFY (RQ3)]: Mentioning "invoked through their command-line agents" inside a formal Research Question feels like an implementation detail.
-  %   Simpler version: "How do large zero-shot cloud vision-language models compare with our lightweight offline models on the exact same inputs?"
-  \item \textbf{RQ3}: How do large zero-shot frontier models, compare with our
-        offline models on identical inputs?
+  \item \textbf{RQ3}: How do large zero-shot frontier models from Claude and
+        Google, compare with our offline models on identical inputs?
   \item \textbf{RQ4}: Which model fits within the compute and memory budget of
         the phones used by roughly 80\% of camera-phone owners?
 \end{itemize}
 
-% [PEER REVIEW - TOO COMPLEX / SIMPLIFY]:
-%   - "under one leakage-controlled protocol" -> Simpler: "using a strict location-grouped split that prevents data leakage".
-%   - Line below: "using station-level bootstrap confidence intervals, paired tests, and repeated seeds" -> In our CI lectures we didn't really cover station-level bootstrap CIs. You explain it later in Section V-B, which is good, but here in the Intro you could simply say: "using statistical resampling grouped by station and multiple random seeds to account for uncertainty."
-To answer these questions, we benchmark nine model families under one
-leakage-controlled protocol on the global PM25Vision dataset
-~\cite{pm25vision2025}: a constant baseline, linear models on haze filters, two
-from-scratch CNNs, a pretrained MobileNetV3, the PFRML architecture
-~\cite{wangPrototypeFeatureRepresentationGuided2026}, and an image-metadata
-fusion network. Every model is trained once with identical data splits and
-evaluated on the same 2,920 test photos using station-level bootstrap confidence
-intervals, paired tests, and repeated seeds. Alongside this benchmark, we test
-location shortcuts beyond 25~km, run paired zero-shot evaluations of Claude Opus
-5.5 and Gemini 4 under strict leakage controls, and combine measured model
-footprints with smartphone market statistics to assess real-world deployment
-feasibility. Code and reproduction instructions appear in the Appendix.
+To answer these questions, we benchmark nine model families under a strict
+location-grouped split that prevents data leakage on the global PM25Vision
+dataset ~\cite{pm25vision2025}: a constant baseline, linear models on haze
+filters, two from-scratch CNNs, a pre-trained MobileNetV3, the PFRML
+architecture, and an image-metadata fusion network. Every model is trained once
+with identical data splits and evaluated on the same 2,920 test photos using
+statistical resampling grouped by station and multiple random seeds to account
+for uncertainty. Alongside this benchmark, we test location shortcuts beyond
+25~km, run paired zero-shot evaluations of Claude Opus 5.5 and Gemini 4 under
+the same location-grouped split, and combine measured model footprints with
+smartphone market statistics to assess real-world deployment feasibility. Code
+and reproduction instructions are added in the Appendix.
 
 \section{Brief Literature Review}
 \label{sec:litreview}
