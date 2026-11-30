@@ -68,21 +68,21 @@
   project, we examine whether a compact neural network running completely
   offline on an ordinary smartphone can estimate the US EPA Air Quality Index
   (AQI) from a single street-level photograph. Using the global PM25Vision
-  % [REVIEW][STYLE] Several acronyms here aren't defined on first use (CNNs, PFRML, MAE, fp16), and "9" is written as a digit here vs "nine" in Section I. Try "nine model families", briefly gloss PFRML (e.g. "a prototype-guided model (PFRML)"), and spell out "mean absolute error (MAE)" and "16-bit floating point (fp16)".
-  dataset under a location-grouped train/test split, we train and compare 9
+  dataset under a location-grouped train/test split, we train and compare nine
   model families covering handcrafted haze filters, from-scratch CNNs,
-  MobileNetV3-Small, PFRML, and an image-metadata fusion network that pairs
-  visual features with GPS coordinates and capture month. To separate genuine
-  visual estimation from location memorisation, we evaluate every model in
-  unseen regions more than 25~km from training stations, benchmark two frontier
-  vision-language models (Claude Opus 5.5 and Gemini 4) without fine-tuning
-  (zero-shot) on a paired subset, and measure on-device compute and memory
-  footprints against current smartphone hardware. Our MobileNetV3-based fusion
-  network (3.8\,MB in fp16) achieves the lowest offline error at 35.6 AQI MAE
-  overall and 39.3 in unseen regions, while fitting easily on CPU-only
-  mainstream phones. Frontier cloud models achieve comparable accuracy on the
-  paired sample, leaving privacy, offline availability, low latency, and zero
-  per-query cost as the main advantages of on-device inference.
+  MobileNetV3-Small, a prototype-guided model (PFRML), and an image-metadata
+  fusion network that pairs visual features with GPS coordinates and capture
+  month. To separate genuine visual estimation from location memorisation, we
+  evaluate every model in unseen regions more than 25~km from training stations,
+  benchmark two frontier vision-language models (Claude Opus 5.5 and Gemini 4)
+  without fine-tuning (zero-shot) on a paired subset, and measure on-device
+  compute and memory footprints against current smartphone hardware. Our
+  MobileNetV3-based fusion network (3.8\,MB in fp16) achieves the lowest offline
+  error at 35.6 AQI MAE overall and 39.3 in unseen regions, while fitting easily
+  on CPU-only mainstream phones. Frontier cloud models achieve comparable
+  accuracy on the paired sample, leaving privacy, offline availability, low
+  latency, and zero per-query cost as the main advantages of on-device
+  inference.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -93,107 +93,63 @@
 \section{Introduction}
 
 Ambient fine particulate matter (\pmtwofive) causes millions of premature deaths
-each year, concentrated largely in low and middle-income
-countries~\cite{who2024airquality}. Regulatory monitoring stations need
-expensive instruments and constant
-maintenance~\cite{chakrabortyCanImageTell2024}, so they are spread thinly.
-Chiang Mai province in Thailand, for example, has only six government stations
-for about 20,000~km$^2$, and people living between them must rely on the nearest
-station, which may not reflect conditions on their own
-street~\cite{kambleMobileImageDrivenPM252025}. Entire regions of Africa, South
-Asia, and Latin America have few or no ground stations at all.
+each year, concentrated largely in low- and middle-income countries
+~\cite{who2024airquality}. Regulatory monitoring networks remain expensive to
+install and maintain, leaving entire regions of Africa, South Asia, and Latin
+America with few or no ground stations. Because airborne particles scatter and
+absorb sunlight, polluted air alters outdoor photographs by washing out colours,
+lowering contrast on distant structures, and shifting sky tones towards white or
+brown. Estimating air quality directly from a single street photograph could
+therefore provide coarse local readings wherever someone has a phone
+~\cite{wangLightweightAirQuality2024, kambleMobileImageDrivenPM252025}.
 
-% [REVIEW][GRAMMAR] Comma splice ("sunlight, polluted air..."), broken ending ("so only if we can use this features"), and AQI is used before it is defined in the next paragraph. Suggest: "Airborne particles scatter and absorb sunlight, so polluted air washes out colours, lowers contrast on distant structures, and shifts sky tones towards white or brown—visual cues we can use to predict the Air Quality Index (AQI)."
-Airborne particles scatter and absorb sunlight, polluted air washes out colours,
-lowers the contrast of distant structures, and shifts sky tones towards white or
-brown, so only if we can use this features to predict the AQI. Estimating air
-quality from a single street photograph could therefore provide coarse local
-readings wherever someone has a mobile
-phone~\cite{wangLightweightAirQuality2024, kambleMobileImageDrivenPM252025}.
-
-Formally, this is a supervised \emph{function approximation} task, learned with
-a teacher. An unknown mapping $d = f(\mathbf{x})$ links an input $\mathbf{x}$ (a
-photo, optionally with GPS coordinates and capture month) to a desired response
-$d$, here the US EPA Air Quality Index (AQI) reported by a nearby monitoring
-station, which acts as the teacher. Given labelled examples
-$\{(\mathbf{x}_i, d_i)\}_{i=1}^{N}$, a network is trained so that its own
-mapping $F(\mathbf{x})$ stays close to $f(\mathbf{x})$. What matters in practice
-is \emph{generalisation}: producing reasonable outputs for inputs not seen
-during training. Existing image-based approaches commonly rely on server-side
-models or test on new photos from the same stationary cameras and locations used
-for training, which inflates reported accuracy; when whole locations are held
-out, performance drops
-sharply~\cite{bylerLocationGeneralizabilityImageBased2025,
-nathvaniHereNowEvaluating2023}. We therefore test generalisation in the strict
-sense, on photos taken more than 25~km from any training station.
-
-A standard design rule for neural networks is to build prior information and
-invariances into the network whenever they are available, so that it does not
-have to learn them. Such systems are often built in three stages: a feature
-extractor that encodes what is already known about the signal, a learned
-network, and side information that resolves cases the features alone confuse.
-Our models follow this template. Handcrafted haze filters based on scattering
-physics, such as the dark channel prior~\cite{he2011darkchannel}, act as the
-prior-knowledge feature extractor. A convolutional network supplies the learned
-stage: its local receptive fields and shared weights are themselves built-in
-priors, and its filters are learned from data instead of being designed by hand,
-which is slow and difficult. GPS coordinates and capture month play the role of
-side information. Side information can also become a shortcut, however: a model
-may learn \emph{where} and \emph{when} pollution is usually high and ignore the
-photo, a failure that only an unseen-region test can expose.
-
-We focus on lightweight models that run completely offline on mainstream
-smartphones and estimate AQI from a single street-level photograph captured
-anywhere. In this sense our setting resembles a self-driving car, whose AI runs
-inside the vehicle, rather than a connected car that depends on an external
-network. Running locally keeps the photographs and GPS coordinates on the
-device, works where mobile data is unavailable or expensive, avoids server
-% [REVIEW][IDEA] The sentence "A network with built-in structure..." jumps back to CNN architecture in the middle of comparing offline phones vs cloud models. Moving it up to the previous paragraph (where CNN priors are discussed) would make this paragraph flow better.
-round-trip latency, and removes per-query operating costs. A network with
-built-in structure also has fewer free parameters, needs less training data,
-runs faster, and costs less to build than a fully connected one. As the
-connected alternative, general-purpose frontier multimodal models such as Claude
-and Gemini can also inspect a photo alongside location and date, so we measure
-their zero-shot accuracy directly to quantify the trade-off between cloud and
-on-device inference.
+Existing image-based approaches commonly rely on server-side models or evaluate
+on images from a single stationary camera, which inflates reported accuracy
+~\cite{bylerLocationGeneralizabilityImageBased2025,
+nathvaniHereNowEvaluating2023}. Here we focus on lightweight models that run
+completely offline on mainstream smartphones and estimate the US EPA Air Quality
+Index (AQI) from a single street-level photograph captured anywhere. Running
+locally keeps the photographs and GPS coordinates on the device, works where
+mobile data is unavailable or expensive, avoids server round-trip latency, and
+removes per-query operating costs. As a comparison point, general-purpose
+frontier multimodal models such as Claude and Gemini can also inspect a photo
+alongside location and date context, so we measure their zero-shot accuracy
+directly to quantify the trade-off between cloud and on-device inference.
 
 We investigate four research questions:
 \begin{itemize}
+  % [PEER REVIEW - GRAMMAR & CONSISTENCY (RQ1)]:
+  %   1. In the previous paragraph you said the models estimate "US EPA Air Quality Index (AQI)", and in Section V you explain you predict AQI rather than raw PM2.5 ug/m^3. Consider saying "estimate AQI (from PM2.5)" here for consistency.
+  %   2. "pre-trained ImageNet" -> ImageNet is a dataset, not a model! Change to "ImageNet pre-training" or "pre-trained ImageNet weights".
   \item \textbf{RQ1}: How accurately can lightweight offline models estimate AQI
-        (from \pmtwofive{}) from a single photo, and how much does each source
-        of prior knowledge (handcrafted haze filters, ImageNet pre-training, and
-        location/season metadata) contribute?
+        (from \pmtwofive{}) from a single photo, and how much do handcrafted
+        haze filters, pre-trained ImageNet weights, and location/season metadata
+        each contribute?
   \item \textbf{RQ2}: Do the models generalise to regions without training
         stations, or do they rely on memorising station locations?
-  \item \textbf{RQ3}: How do large zero-shot cloud vision-language models
-        compare with our lightweight offline models on the exact same inputs?
+  % [PEER REVIEW - CLARITY / SIMPLIFY (RQ3)]: Mentioning "invoked through their command-line agents" inside a formal Research Question feels like an implementation detail.
+  %   Simpler version: "How do large zero-shot cloud vision-language models compare with our lightweight offline models on the exact same inputs?"
+  \item \textbf{RQ3}: How do large zero-shot frontier models, compare with our
+        offline models on identical inputs?
   \item \textbf{RQ4}: Which model fits within the compute and memory budget of
         the phones used by roughly 80\% of camera-phone owners?
 \end{itemize}
 
-% [REVIEW][STYLE] "PFRML" is used here without defining it on first use in the main text (it isn't spelled out until Section III). Suggest writing "Prototype Feature Representation-Guided Multitask Learning (PFRML)".
-To answer these questions, we benchmark nine model families on the global
-PM25Vision dataset~\cite{pm25vision2025} under a strict location-grouped split
-that prevents data leakage: a constant baseline, linear models on haze filters,
-a metadata-only network, two from-scratch CNNs, a pretrained MobileNetV3, the
-PFRML architecture~\cite{wangPrototypeFeatureRepresentationGuided2026}, and an
-image-metadata fusion network. Every model is trained once with identical data
-splits and evaluated on the same 2,920 test photos, using statistical resampling
-grouped by station, paired tests, and multiple random seeds to account for
-uncertainty. Alongside this benchmark, we test location shortcuts beyond 25~km,
-run paired zero-shot evaluations of Claude Opus 5.5 and Gemini 4 under strict
-leakage controls, and combine measured model footprints with smartphone market
-statistics to assess real-world deployment feasibility.
-
-The rest of the report is organised as follows. Sections~\ref{sec:litreview}
-and~\ref{sec:extlit} review related work, and Section~\ref{sec:mobile} describes
-the smartphone hardware we target. Section~\ref{sec:data} covers the data, haze
-filters, and evaluation protocol, and Sections~\ref{sec:models}
-and~\ref{sec:frontier} present our models and the frontier-model setup.
-Section~\ref{sec:results} reports the results, Section~\ref{sec:deploy} selects
-a model for deployment, and Sections~\ref{sec:discussion}
-and~\ref{sec:conclusion} discuss limitations and conclude. Code and reproduction
-instructions appear in the Appendix.
+% [PEER REVIEW - TOO COMPLEX / SIMPLIFY]:
+%   - "under one leakage-controlled protocol" -> Simpler: "using a strict location-grouped split that prevents data leakage".
+%   - Line below: "using station-level bootstrap confidence intervals, paired tests, and repeated seeds" -> In our CI lectures we didn't really cover station-level bootstrap CIs. You explain it later in Section V-B, which is good, but here in the Intro you could simply say: "using statistical resampling grouped by station and multiple random seeds to account for uncertainty."
+To answer these questions, we benchmark nine model families under one
+leakage-controlled protocol on the global PM25Vision dataset
+~\cite{pm25vision2025}: a constant baseline, linear models on haze filters, two
+from-scratch CNNs, a pretrained MobileNetV3, the PFRML architecture
+~\cite{wangPrototypeFeatureRepresentationGuided2026}, and an image-metadata
+fusion network. Every model is trained once with identical data splits and
+evaluated on the same 2,920 test photos using station-level bootstrap confidence
+intervals, paired tests, and repeated seeds. Alongside this benchmark, we test
+location shortcuts beyond 25~km, run paired zero-shot evaluations of Claude Opus
+5.5 and Gemini 4 under strict leakage controls, and combine measured model
+footprints with smartphone market statistics to assess real-world deployment
+feasibility. Code and reproduction instructions appear in the Appendix.
 
 \section{Brief Literature Review}
 \label{sec:litreview}
