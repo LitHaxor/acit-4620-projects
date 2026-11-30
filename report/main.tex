@@ -68,6 +68,7 @@
   project, we examine whether a compact neural network running completely
   offline on an ordinary smartphone can estimate the US EPA Air Quality Index
   (AQI) from a single street-level photograph. Using the global PM25Vision
+  % [REVIEW][STYLE] Several acronyms here aren't defined on first use (CNNs, PFRML, MAE, fp16), and "9" is written as a digit here vs "nine" in Section I. Try "nine model families", briefly gloss PFRML (e.g. "a prototype-guided model (PFRML)"), and spell out "mean absolute error (MAE)" and "16-bit floating point (fp16)".
   dataset under a location-grouped train/test split, we train and compare 9
   model families covering handcrafted haze filters, from-scratch CNNs,
   MobileNetV3-Small, PFRML, and an image-metadata fusion network that pairs
@@ -92,41 +93,36 @@
 \section{Introduction}
 
 Ambient fine particulate matter (\pmtwofive) causes millions of premature deaths
-each year, concentrated largely in low- and middle-income
+each year, concentrated largely in low and middle-income
 countries~\cite{who2024airquality}. Regulatory monitoring stations need
-expensive instruments and constant maintenance~\cite{chakrabortyCanImageTell2024},
-so they are spread thinly. Chiang Mai province in Thailand, for example, has
-only six government stations for about 20,000~km$^2$, and people living between
-them must rely on the nearest station, which may not reflect conditions on their
-own street~\cite{kambleMobileImageDrivenPM252025}. Entire regions of Africa,
-South Asia, and Latin America have few or no ground stations at all.
+expensive instruments and constant
+maintenance~\cite{chakrabortyCanImageTell2024}, so they are spread thinly.
+Chiang Mai province in Thailand, for example, has only six government stations
+for about 20,000~km$^2$, and people living between them must rely on the nearest
+station, which may not reflect conditions on their own
+street~\cite{kambleMobileImageDrivenPM252025}. Entire regions of Africa, South
+Asia, and Latin America have few or no ground stations at all.
 
-Human vision is a striking example of information processing: the brain
-recognises a familiar face in an unfamiliar scene within a fraction of a
-second. Judging air quality by eye is a similar
-perceptual task. Because airborne particles scatter and absorb sunlight,
-polluted air washes out colours, lowers the contrast of distant structures, and
-shifts sky tones towards white or brown, so a person looking at a skyline can
-usually tell a hazy day from a clear one. Such sensory interpretation is easy
-for people but hard to write down as explicit rules; image recognition was a
-classic failure of symbolic AI and a success of computational intelligence,
-which learns bottom-up from examples. Estimating air
+% [REVIEW][GRAMMAR] Comma splice ("sunlight, polluted air..."), broken ending ("so only if we can use this features"), and AQI is used before it is defined in the next paragraph. Suggest: "Airborne particles scatter and absorb sunlight, so polluted air washes out colours, lowers contrast on distant structures, and shifts sky tones towards white or brown—visual cues we can use to predict the Air Quality Index (AQI)."
+Airborne particles scatter and absorb sunlight, polluted air washes out colours,
+lowers the contrast of distant structures, and shifts sky tones towards white or
+brown, so only if we can use this features to predict the AQI. Estimating air
 quality from a single street photograph could therefore provide coarse local
-readings wherever someone has a phone~\cite{wangLightweightAirQuality2024,
-kambleMobileImageDrivenPM252025}.
+readings wherever someone has a mobile
+phone~\cite{wangLightweightAirQuality2024, kambleMobileImageDrivenPM252025}.
 
-Formally, this is a supervised \emph{function approximation} task, learned
-with a teacher. An unknown mapping $d = f(\mathbf{x})$ links an
-input $\mathbf{x}$ (a photo, optionally with GPS coordinates and capture month)
-to a desired response $d$, here the US EPA Air Quality Index (AQI) reported by a
-nearby monitoring station, which acts as the teacher. Given labelled examples
+Formally, this is a supervised \emph{function approximation} task, learned with
+a teacher. An unknown mapping $d = f(\mathbf{x})$ links an input $\mathbf{x}$ (a
+photo, optionally with GPS coordinates and capture month) to a desired response
+$d$, here the US EPA Air Quality Index (AQI) reported by a nearby monitoring
+station, which acts as the teacher. Given labelled examples
 $\{(\mathbf{x}_i, d_i)\}_{i=1}^{N}$, a network is trained so that its own
 mapping $F(\mathbf{x})$ stays close to $f(\mathbf{x})$. What matters in practice
 is \emph{generalisation}: producing reasonable outputs for inputs not seen
-during training. Existing image-based approaches
-commonly rely on server-side models or test on new photos from the same
-stationary cameras and locations used for training, which inflates reported
-accuracy; when whole locations are held out, performance drops
+during training. Existing image-based approaches commonly rely on server-side
+models or test on new photos from the same stationary cameras and locations used
+for training, which inflates reported accuracy; when whole locations are held
+out, performance drops
 sharply~\cite{bylerLocationGeneralizabilityImageBased2025,
 nathvaniHereNowEvaluating2023}. We therefore test generalisation in the strict
 sense, on photos taken more than 25~km from any training station.
@@ -136,30 +132,30 @@ invariances into the network whenever they are available, so that it does not
 have to learn them. Such systems are often built in three stages: a feature
 extractor that encodes what is already known about the signal, a learned
 network, and side information that resolves cases the features alone confuse.
-Our models follow this template. Handcrafted haze
-filters based on scattering physics, such as the dark channel
-prior~\cite{he2011darkchannel}, act as the prior-knowledge feature extractor. A
-convolutional network supplies the learned stage: its local receptive fields and
-shared weights are themselves built-in priors, and its filters are learned
-from data instead of being designed by hand, which is slow and difficult. GPS
-coordinates and capture month play the role of side information. Side
-information can also become a shortcut, however: a model may learn \emph{where}
-and \emph{when} pollution is usually high and ignore the photo, a failure that
-only an unseen-region test can expose.
+Our models follow this template. Handcrafted haze filters based on scattering
+physics, such as the dark channel prior~\cite{he2011darkchannel}, act as the
+prior-knowledge feature extractor. A convolutional network supplies the learned
+stage: its local receptive fields and shared weights are themselves built-in
+priors, and its filters are learned from data instead of being designed by hand,
+which is slow and difficult. GPS coordinates and capture month play the role of
+side information. Side information can also become a shortcut, however: a model
+may learn \emph{where} and \emph{when} pollution is usually high and ignore the
+photo, a failure that only an unseen-region test can expose.
 
 We focus on lightweight models that run completely offline on mainstream
 smartphones and estimate AQI from a single street-level photograph captured
 anywhere. In this sense our setting resembles a self-driving car, whose AI runs
 inside the vehicle, rather than a connected car that depends on an external
-network. Running
-locally keeps the photographs and GPS coordinates on the device, works where
-mobile data is unavailable or expensive, avoids server round-trip latency, and
-removes per-query operating costs. A network with built-in structure also has
-fewer free parameters, needs less training data, runs faster, and costs less to
-build than a fully connected one. As the connected alternative, general-purpose
-frontier multimodal models such as Claude and Gemini can also inspect a photo
-alongside location and date, so we measure their zero-shot accuracy directly to
-quantify the trade-off between cloud and on-device inference.
+network. Running locally keeps the photographs and GPS coordinates on the
+device, works where mobile data is unavailable or expensive, avoids server
+% [REVIEW][IDEA] The sentence "A network with built-in structure..." jumps back to CNN architecture in the middle of comparing offline phones vs cloud models. Moving it up to the previous paragraph (where CNN priors are discussed) would make this paragraph flow better.
+round-trip latency, and removes per-query operating costs. A network with
+built-in structure also has fewer free parameters, needs less training data,
+runs faster, and costs less to build than a fully connected one. As the
+connected alternative, general-purpose frontier multimodal models such as Claude
+and Gemini can also inspect a photo alongside location and date, so we measure
+their zero-shot accuracy directly to quantify the trade-off between cloud and
+on-device inference.
 
 We investigate four research questions:
 \begin{itemize}
@@ -175,31 +171,34 @@ We investigate four research questions:
         the phones used by roughly 80\% of camera-phone owners?
 \end{itemize}
 
+% [REVIEW][STYLE] "PFRML" is used here without defining it on first use in the main text (it isn't spelled out until Section III). Suggest writing "Prototype Feature Representation-Guided Multitask Learning (PFRML)".
 To answer these questions, we benchmark nine model families on the global
 PM25Vision dataset~\cite{pm25vision2025} under a strict location-grouped split
 that prevents data leakage: a constant baseline, linear models on haze filters,
 a metadata-only network, two from-scratch CNNs, a pretrained MobileNetV3, the
 PFRML architecture~\cite{wangPrototypeFeatureRepresentationGuided2026}, and an
 image-metadata fusion network. Every model is trained once with identical data
-splits and evaluated on the same 2,920 test photos, using statistical
-resampling grouped by station, paired tests, and multiple random seeds to
-account for uncertainty. Alongside this benchmark, we test location shortcuts beyond 25~km,
+splits and evaluated on the same 2,920 test photos, using statistical resampling
+grouped by station, paired tests, and multiple random seeds to account for
+uncertainty. Alongside this benchmark, we test location shortcuts beyond 25~km,
 run paired zero-shot evaluations of Claude Opus 5.5 and Gemini 4 under strict
 leakage controls, and combine measured model footprints with smartphone market
 statistics to assess real-world deployment feasibility.
 
 The rest of the report is organised as follows. Sections~\ref{sec:litreview}
-and~\ref{sec:extlit} review related work, and Section~\ref{sec:mobile}
-describes the smartphone hardware we target. Section~\ref{sec:data} covers the
-data, haze filters, and evaluation protocol, and Sections~\ref{sec:models}
+and~\ref{sec:extlit} review related work, and Section~\ref{sec:mobile} describes
+the smartphone hardware we target. Section~\ref{sec:data} covers the data, haze
+filters, and evaluation protocol, and Sections~\ref{sec:models}
 and~\ref{sec:frontier} present our models and the frontier-model setup.
 Section~\ref{sec:results} reports the results, Section~\ref{sec:deploy} selects
 a model for deployment, and Sections~\ref{sec:discussion}
 and~\ref{sec:conclusion} discuss limitations and conclude. Code and reproduction
 instructions appear in the Appendix.
 
-\section{Brief Literature Review}\label{sec:litreview}
+\section{Brief Literature Review}
+\label{sec:litreview}
 
+% [REVIEW][STYLE] Heads-up for Sections II–III: spelling mixes UK ("colour", "localised", "analysed") and US ("color", "generalized", "memorize", "prioritize"), whereas the rest of the report is mostly UK English. Worth picking one and standardising it across the report.
 In recent years, image-based AQI and \pmtwofive{} estimation has grown rapidly.
 Using smartphones, traffic cameras, and drones offers a low-cost alternative to
 complement expensive, sparsely deployed government-grade monitoring stations.
@@ -207,6 +206,7 @@ This section reviews the main approaches explored in recent literature.
 
 \subsection{Physics of Light}
 
+% [REVIEW][GRAMMAR] "the basic of all" -> "the basics" (or "the starting point"), and add a comma after "ambient light". Also "We begin with the basic of all" sounds much more casual than Section I; try "We start with how light interacts with the atmosphere."
 We begin with the basic of all, the physics of how light interacts with the
 atmosphere. Light absorption and scattering in the atmosphere are governed by
 the Beer-Lambert law and Koschmieder's visibility model. Airborne aerosols/smog
@@ -215,6 +215,7 @@ saturation and blurring distant objects. Early research built systems around
 handcrafted optical descriptors and Image Quality Assessment metrics.
 
 \begin{itemize}
+  % [REVIEW][STYLE] Hyphenation is inconsistent ("Hand Crafted" here and "hand crafted" below vs "handcrafted" elsewhere; "Physics Informed" vs "Physics Guided"). Also HOG and SIFT aren't defined on first use, and "further, by applying" in the third bullet is a comma splice (try "further: by applying...").
   \item \textbf{Hand Crafted Features:} As systematically reviewed by Marzagui
         et al. (2024)~\cite{marzaguiReviewImageQuality2024}, early algorithms
         tracked degradation using the Dark Channel Prior (DCP), transmission
@@ -239,6 +240,7 @@ humidity from industrial smog.
 
 \subsection{Deep Learning and Mobile Efficiency}
 
+% [REVIEW][GRAMMAR] Several fixes here: unnecessary caps ("Deep Learning"), informal phrasing ("got more effective"), missing plural/comma ("using CNN this"), redundant "Also, at the same time", and "in mobiles" -> "on mobile devices". Suggest: "As deep learning models became better at extracting visual cues directly from raw pixels with CNNs, they largely replaced handcrafted features while driving demand for lightweight mobile models."
 As the Deep Learning model got more effective in identifying the visual clues
 from the raw pixels using CNN this replaced the need for hand crafted features.
 Also, at the same time there was a push for lightweight models that can be
@@ -253,6 +255,7 @@ deployed in mobiles.
         Conv2D CNN against an HOG-LSTM architecture on 12,240 images across
         India and Nepal, proving the CNN significantly outperformed temporal
         feature extractors (96.49\% vs. 85.87\% accuracy).
+  % [REVIEW][UNCLEAR] Two things caught my eye: "Kumaar.B" looks like a name-formatting typo ("B. Kumaar"), and this says MDNet uses 4.8M parameters for 94.2% accuracy—but Section III says 7.7M for MDNet and 4.9M for MDNet-T! Which number is right?
   \item \textbf{Lightweight Architectures:} Moving algorithms to mobile and
         Internet of Things (IoT) hardware requires lean neural footprints.
         Kumaar.B and Deepak (2025)~\cite{kumaar.bImageBasedAir2025} found that
@@ -274,11 +277,13 @@ deployed in mobiles.
 
 \subsection{Physics Guided Hybrids and Sensor Fusion}
 
+% [REVIEW][GRAMMAR] "models... memorises" -> "memorise", and "new generation of models emerged, fused... to" -> "a new generation of models emerged that fuse physics and environmental telemetry with deep backbones." Also "memorises physical features" right before "physics" is confusing—did you mean "background scenery or buildings"?
 The end-to-end vision models are black boxes that memorises physical features on
 the images instead of using haze features. To address this, new generation of
 models emerged, fused physics and environmental telemetry to the deep backbones.
 
 \begin{itemize}
+  % [REVIEW][STYLE] HSV and GLCM aren't defined on first use, and "PM10, O3, CO, SO2, NO2" / "PM2.5" lack subscripts (unlike \pmtwofive{} elsewhere). Also "Multispectral Eyes in the Sky:" below sounds like a magazine/AI headline—maybe "Multispectral Drone Imagery:".
   \item \textbf{Physics Guided Deep Models:} Doha et al.
         (2026)~\cite{dohaDeepMultiTaskLearning2026} designed an attention-based
         fusion network combining ResNet50 visual embeddings with three classical
@@ -309,6 +314,7 @@ models emerged, fused physics and environmental telemetry to the deep backbones.
 
 \subsection{Spatial Generalization and Domain Adaptation}
 
+% [REVIEW][GRAMMAR] Multiple slips here: "All the research so far are" -> "Most studies so far are"; "one of the question" -> "one of the questions"; comma splice + missing question mark ("tackle, will..."); typo "if the have been" -> "if they are"; "street level" -> "street-level".
 All the research so far are fairly localised to a city or a county. When
 evaluated on unseen cities or parks, standard models frequently fail because
 they memorize city-specific architecture rather than atmospheric haze. This was
@@ -317,6 +323,7 @@ cities if the have been trained on a dataset of street level images from all
 over the world.
 
 \begin{itemize}
+  % [REVIEW][UNCLEAR] In the fourth bullet, did Mohan et al. really combine (ensemble) 125 pre-trained CNN backbones, or did they compare/benchmark 125? Also "The Reality Check:" feels a bit dramatic/AI-styled—maybe "Cross-Location Accuracy Drops:".
   \item \textbf{The Reality Check:} In Accra, Ghana, Nathvani et al.
         (2023)~\cite{nathvaniHereNowEvaluating2023} analysed 1.6 million
         street-level images with ResNeXt-101 and Gradient Boosting models. While
@@ -346,8 +353,10 @@ over the world.
         datasets.
 \end{itemize}
 
-\section{Extended Literature Review}\label{sec:extlit}
+\section{Extended Literature Review}
+\label{sec:extlit}
 
+% [REVIEW][SPELLING] "hilighiting" -> "highlighting", "Wang et al (2026)" -> "Wang et al. (2026)", and LaTeX opening quotes should be ``...'' instead of ''...'' (same for the other quoted paper titles in Section III). Also check the double tilde "~~\cite" on the next lines and "deep dive on" -> "examine in detail".
 In this section we will deep dive on the two papers that we took inspiration
 from and will be hilighiting the top 3 points from each paper. ''A Lightweight
 Air Quality Monitoring Method Based on Multiscale Dilated Convolutional Neural
@@ -356,11 +365,13 @@ Network'' by Wang et al. (2024)~~\cite{wangLightweightAirQuality2024} and
 Image-Based \pmtwofive{} Concentration Monitoring'' by Wang et al (2026)~
 ~\cite{wangPrototypeFeatureRepresentationGuided2026}.
 
+% [REVIEW][IDEA] Structural issue across Section III: the "Point 1 / Main Point 2 / Point 3" headings for both papers are \subsection at the same level as the paper titles (making 8 sibling subsections), and one says "Main Point 2" while the rest say "Point". Making them \subsubsection under each paper—and dropping the repeated "Point 1/2/3" prefixes—would clean up the outline a lot.
 \subsection{
   A Lightweight Air Quality Monitoring Method Based on Multiscale Dilated
   Convolutional Neural Network
 }
 
+% [REVIEW][AI-FEEL] This opening paragraph (and the one for PFRML below) re-introduces air pollution and sparse monitoring stations from scratch using generic phrasing ("Clean air is fundamental to human health", "observational gaps across both urban and rural landscapes"), which we already covered in Sections I–II. Feels like a standalone AI summary pasted in—better to cut the repeated intro and jump straight into why we picked MDNet.
 Clean air is fundamental to human health, yet World Health Organization
 assessments indicate that over $90\%$ of the global population breathes air
 exceeding particulate matter (\pmtwofive{}) guidelines. Although high-precision
@@ -370,6 +381,7 @@ across both urban and rural landscapes. In response, researchers have made an
 attempt to create low-cost, real-time air quality monitoring networks by
 leveraging smartphones and Internet of Things (IoT) devices.
 
+% [REVIEW][GRAMMAR] "network demands" -> "networks demand", and "requires vast memories and power constraints" -> "requires large memory and exceeds mobile power budgets" (models don't "require constraints").
 However, transformers and deep convolutional network demands tens of millions of
 parameters, and billions of floating-point operations (FLOPs). Therefore, it is
 extremely difficult to bring high-accuracy computer vision models to mobile
@@ -385,6 +397,7 @@ multiscale dilated kernel design.
   Point 1: Re-engineering Receptive Fields via Multiscale Dilated Convolutions
 }
 
+% [REVIEW][AI-FEEL] Heavy AI-style phrasing across these paragraphs ("delineating sharp object boundaries", "primary discriminative signals reside in global, high-level context", "Crucially...", "indispensable photometric references" below). Also two technical claims lost me: how does GELU "accelerate convergence toward the natural gradient", and what is "batch confusion" (maybe small-batch instability)? Simpler, more direct wording in your own voice would help a lot.
 In computer vision, the ``receptive field'' determines the spatial area of an
 image that a convolutional filter observes. When inspecting atmospheric haze,
 standard vision models traditionally stack cascades of small, square filters
@@ -417,6 +430,7 @@ ambiguous boundary categories.
   Main Point 2: Benchmark Performance on GAOs-2 and Real-World Robustness
 }
 
+% [REVIEW][UNCLEAR] We spend over 100 lines detailing MDNet (GAOs-2, DOViT, ConvNeXt-T, Gaussian blur tests), yet in Section VI we never actually train MDNet! Adding a 2-sentence takeaway at the end of this paper explaining what we actually borrowed from it (e.g. keeping both sky and buildings in the frame, and targeting MobileNetV3-S latency) would tie this back to our project.
 The authors validated MDNet on their self-constructed sky image benchmark,
 \textbf{GAOs-2 (Get AQI in one shot-2)}. The dataset comprises 1,054 daylight
 outdoor photographs taken by mobile phones across Beijing under four weather
@@ -480,6 +494,7 @@ However, the authors noted three primary limitations:
   Image-Based \pmtwofive{} Concentration Monitoring
 }
 
+% [REVIEW][SPELLING] Six lines down, "revolving \pmtwofive{} concentrations" looks like a typo/wrong word—did you mean "reliable" or "continuous"? Also these first two paragraphs repeat Sections I–II again with generic AI-like phrasing ("broad geographic landscapes", "resolve this dilemma"); you could trim straight to the long-tailed pollution problem.
 Air pollution has grown to be a significant public health concern as population
 and industrial activity increase globally. Because of its microscopic size, fine
 particulate matter \pmtwofive{} can absorb harmful substances and penetrate
@@ -510,6 +525,7 @@ classification-regression optimization.
   Point 1: The CNN-Transformer Ensemble Backbone with Dimension Consistency
 }
 
+% [REVIEW][AI-FEEL] Phrases here and in Point 2 ("harmonized these architectures", "emulate the human visual system", "algorithmic foundation of PFRML is its multitask learning paradigm", "plays a critical auxiliary role") sound very ChatGPT-written. Try tightening this into plain prose focused on the pieces you actually reuse in Section VI (DCM, Transformer, prototypes), and trim unused benchmark details (like the exact BUT/NTU/Sobel numbers below).
 Outdoor imagery presents challenging visual diversity, combining sharp
 foreground architecture with diffuse, atmospheric light scattering. Standalone
 CNNs capture localized textures and translation invariance well but lack
@@ -584,6 +600,7 @@ hazardous tail classes from 0.461 to 0.667 on the BUT dataset and from 0.482 to
   Adaptation
 }
 
+% [REVIEW][STYLE] PLCC, SRCC, and RMSE appear here (RMSE is never spelled out anywhere in the report), whereas our own results use MAE, R^2, and Spearman \rho. Also, adding a brief bridge at the end of Section III noting what we kept from PFRML (DCM, Transformer, prototypes) and what we skipped (ResNet50, MMD) would make Section VI much easier to follow.
 PFRML was benchmarked across three public datasets:
 \begin{enumerate}
   \item \textbf{BUT}: 750 multiseason Beijing images paired with U.S. Embassy
@@ -644,6 +661,7 @@ dedicated air-quality hardware.
 
 \subsection{Camera processing effects}
 
+% [REVIEW][UNCLEAR] Two big issues here: (1) Eq.~\eqref{eq:scatter} does not exist anywhere in main.tex (renders as "??"—looks like Koschmieder's scattering equation got dropped). (2) This cites Kamble et al. saying HDR reduces correlation with PM2.5, whereas Section II cited the same paper saying HDR images improved estimation by over 20%. Which way does HDR actually go?
 Smartphone JPEGs differ substantially from raw sensor readings. Before saving an
 image, the image signal processor (ISP) performs demosaicing, white-balance
 estimation, multi-frame HDR merging, local tone mapping, sharpening, and
@@ -676,6 +694,7 @@ Elite ~\cite{aibenchmark2026ranking}. At roughly the 75th percentile of active
 hardware sits a mid-2023 Galaxy~A24 carrying two Cortex-A76 cores, six
 Cortex-A55 cores, and 4--8\,GB of RAM ~\cite{russell2025inequality}.
 
+% [REVIEW][STYLE] "NPU" isn't defined on first use (Neural Processing Unit), and it would help to gloss "LiteRT" briefly (Google's mobile inference runtime, formerly TensorFlow Lite). Also Fig.~\ref{fig:devices}a is referenced here even though the figure doesn't appear until Section IX (~800 lines later)—consider noting "(shown later in Fig.~\ref{fig:devices}a)" or moving the figure closer.
 Dedicated NPUs cannot be relied upon across Android devices. Google deprecated
 the Neural Networks API in Android~15, and LiteRT's NPU delegate requires
 Android~12 (API~31) on a 64-bit build ~\cite{litert2026}, whereas CPU execution
@@ -715,6 +734,7 @@ piecewise-linear mapping of 24-hour \pmtwofive{} concentration
 ~\cite{epa2024aqi}, and we predict AQI directly because that is the scale shown
 to end users.
 
+% [REVIEW][UNCLEAR] Was the train/test split (8,176 vs 2,920 images, zero station overlap) already provided by PM25Vision, or did you create it yourselves? Saying "dropped 18 images that overlapped with the test set" implies a pre-existing split, which is worth stating clearly. Also "notebook 1" (and notebooks 2–5 later) hasn't been introduced yet—a short pointer to the Appendix would help.
 Deterministic cleaning was implemented in notebook~1 and
 \texttt{src/data/cleaning.py}. Starting from 8,298 raw training rows covering
 8,194 unique images, we dropped 18 images that overlapped with the test set and
@@ -740,6 +760,7 @@ skews cleaner and contains almost no Hazardous samples.
 
 \subsection{Evaluation protocol}
 
+% [REVIEW][SIMPLIFY] "StratifiedGroupKFold stratified by AQI category and grouped by station or by 25 km spatial clusters (single-linkage on Haversine distance)" is pretty packed. Which models used station grouping vs 25 km clusters? A simpler gloss like "grouping stations within 25 km of each other into the same fold" would be much easier to follow.
 Because fixed cameras and dense urban clusters cause random splits to leak
 location information, all model selection used five-fold
 \texttt{StratifiedGroupKFold} stratified by AQI category and grouped by station
@@ -758,6 +779,7 @@ AQI points, RMSE, $R^2$, and Spearman rank correlation; categorical performance
 is scored with six-class accuracy, accuracy within one category ($\pm$1 Acc),
 macro-F1, and tail MAE for
 AQI$>$200. % [PEER REVIEW - TOO COMPLEX / SIMPLIFY FOR CLASSMATES]:
+% [REVIEW][SIMPLIFY] "station-level cluster bootstrap with 1,000 resamples with replacement" and "paired station bootstrap" might lose classmates who haven't done cluster resampling. Simpler version: "Because photos from the same station are correlated, we compute 95% confidence intervals by resampling whole stations (rather than individual photos) 1,000 times, and compare models on the exact same resampled station sets." Also spell out RMSE above.
 Because images from the same station are correlated, 95\% confidence intervals
 come from a station-level cluster bootstrap with 1,000 resamples with
 replacement, and model differences use a \emph{paired} station bootstrap on
@@ -765,6 +787,7 @@ identical resamples.
 
 \subsection{Handcrafted haze filters}
 
+% [REVIEW][UNCLEAR] Eq.~\eqref{eq:scatter} is referenced again here, but that equation is missing from the report! Also in the equations below, $\epsilon$ isn't explained (small constant to avoid dividing by zero) and $I^b$ isn't explicitly named as the blue channel.
 Before training neural networks, we tested simple image-processing filters
 motivated by Eq.~\eqref{eq:scatter} (notebook~2). On images resized to
 256$\times$192 with RGB channels $I^c \in[0,1]$, we computed six pixel-wise
@@ -782,6 +805,7 @@ a $7 \times 7$ patch. Haze increases the dark channel and brightness while
 reducing saturation, edge magnitude, and local contrast. Since optical path
 length grows towards the horizon, each map was summarised across three
 horizontal bands (top, middle, bottom) by its mean and 10th and 90th
+% [REVIEW][UNCLEAR] Why do we have two separate handcrafted feature sets (54 band features from notebook 2 and 18 stats from haze_features.py)? It wasn't clear why both were needed or how they relate to each other.
 percentiles, yielding 54 features per photo. A separate PyTorch module
 (\texttt{src/features/haze\_features.py}) extracts 18 physics-oriented summary
 statistics (mean and standard deviation of saturation, gradient, and dark
@@ -794,6 +818,7 @@ set, the single strongest correlation with AQI is only $\rho = -0.26$ (90th
 percentile of top-band saturation). As shown in Fig.~\ref{fig:filtercorr}, the
 top band carries the clearest relationship (saturation, edges, local contrast,
 and blue ratio decrease with AQI while the dark channel rises), whereas the
+% [REVIEW][UNCLEAR] Since the raw haze filters had weak correlation (|\rho| <= 0.26) and got fooled by overcast sky, why did you still embed them into the from-scratch CNNs? One sentence explaining the rationale (e.g., testing whether a CNN can combine haze maps with RGB context to separate clouds from smog) would make this design choice click.
 bottom band is mostly nearby pavement and shows little signal. Based on this
 analysis, we embedded the filter maps directly into the input layer of our
 from-scratch CNNs, tested a 4-scalar physics prior inside PFRML, and excluded
@@ -838,6 +863,7 @@ phone has no access to them and models given sensor inputs ignore the photograph
 \section{Models}
 \label{sec:models}
 
+% [REVIEW][UNCLEAR] Two quick questions here: why predict AQI/100 instead of raw AQI (probably to keep targets around [0, 5] for stable training?), and does "whole-image resize" stretch the 16:9 / 4:3 photos to 224x224 square, or is there cropping/padding?
 We trained nine models spanning classical baselines to multimodal neural
 networks (Table~\ref{tab:main}). Every deep model predicts AQI$/ 100$ from a
 whole-image resize, keeping both sky and ground intact. Geometric augmentations
@@ -847,6 +873,7 @@ the smaller CNNs.
 
 \subsection{Baselines}
 
+% [REVIEW][UNCLEAR] You explain how the regularisation penalty was chosen for Ridge (18 haze stats), but not for Ridge (54 band filters)—was that also tuned by CV, or fixed?
 The constant Median baseline outputs the training median (AQI~111) for all
 inputs. Ridge (18 haze stats) and Ridge (54 band filters) fit standardised
 linear regressions on the filter features from Section~\ref{sec:data}, selecting
@@ -858,6 +885,7 @@ MSE loss, seeing no pixels at all.
 
 \subsection{From-scratch CNNs with built-in haze filters}
 
+% [REVIEW][UNCLEAR] Three things confused me in this comparison: (1) Section V defined 6 haze maps, so why did HazeFilters drop the blue ratio here? (2) Why train HazeCNN/ResSE with L1 loss while MobileNetV3-S and Fusion R1 use MSE? (3) Why stop HazeCNN at 10 epochs when Fig.~\ref{fig:curves} says it's still improving—did validation loss already plateau?
 Notebook~3 implements two small CNNs operating on 144$\times$192 images. Both
 begin with a fixed, differentiable \texttt{HazeFilters} layer that concatenates
 five filter maps (dark channel, saturation, brightness, Sobel edges, and local
@@ -880,6 +908,7 @@ reference.
 
 \subsection{PFRML}
 
+% [REVIEW][SIMPLIFY] This paragraph is pretty dense for a classmate: symbols like $\tau$ (temperature?) and $N_k$ (samples in class $k$?) aren't defined, and "unit-hypersphere prototypes updated by EMA" + "sigmoid-gated physics prior" go by fast. Also, please call out how this differs from Wang et al. (2026) in Section III (MobileNetV3-S instead of ResNet50, EMA instead of K-means, added physics gate, no MMD).
 PFRML full adapts the architecture of
 ~\cite{wangPrototypeFeatureRepresentationGuided2026} onto the same MobileNetV3-S
 backbone. Feature maps from four backbone stages are projected via $1 \times 1$
@@ -900,6 +929,7 @@ extinction $-\ln t$.
 
 \subsection{Fusion R1}
 
+% [REVIEW][UNCLEAR] A few quick gaps: (1) What does "R1" in "Fusion R1" stand for? (2) What is the architecture of $g(z)$, and is it trained from scratch jointly with Fusion R1 or loaded from Metadata MLP? (3) Why did Fusion R1 peak at only 7 epochs while MobileNetV3-S needed 30 (probably faster location overfitting via metadata)?
 Fusion R1 retains the DCM and Transformer from PFRML, drops the prototype branch
 after cross-validation showed it hurt regression error, and adds the metadata
 branch (Fig.~\ref{fig:pipeline}A). Writing $B$ for the backbone, $N$ for the DCM
@@ -986,6 +1016,7 @@ to three decimal places along with the capture month, permitting prior knowledge
 of regional air quality and matching Fusion R1's inputs. Full prompt wording is
 listed in the Appendix.
 
+% [REVIEW][UNCLEAR] For Claude you disabled web tools via CLI flags (--tools Read), but for Antigravity/Gemini (Appendix) there's no tool-restriction flag—only a prompt instruction not to search the web. Did you verify from the logs that Gemini never invoked web search or another tool?
 To prevent label leakage, each call runs inside an isolated working directory
 containing only the target image renamed to an opaque numeric ID, leaving no
 metadata files reachable. Claude is limited strictly to the file-reading tool
@@ -1008,6 +1039,7 @@ JSON on the first try.
 \section{Results}
 \label{sec:results}
 
+% [REVIEW][UNCLEAR] As an outside reader, I don't know what "earlier recorded runs" means (earlier drafts/experiments in your repo?). Either explain briefly what changed between those earlier runs and the final rerun, or fold this note into Section VIII-C (Run-to-run variation) where the 40.3 Metadata MLP run comes up again.
 All results in this section were produced by two notebooks:
 \texttt{4.models-eval-and-result.ipynb} trains and evaluates every model under
 the Section~\ref{sec:data} protocol, while
@@ -1018,6 +1050,7 @@ our rerun reproduced five of them within 1~AQI point of their previous test MAE,
 with the Metadata MLP diverging (the metadata-off ablation of Fusion R1 also
 shifted by 3.0 points).
 
+% [REVIEW][STYLE] Section V listed RMSE, Spearman correlation, and macro-F1 among our metrics, but they don't appear in Table 1 (only in the Fig. 6 scorecard). Maybe note in the caption or text where those metrics are shown so readers don't think they were dropped.
 \begin{table*}[!t]
   \centering
   \caption{
@@ -1061,6 +1094,7 @@ between 0.04 and 0.18), matching the overcast-vs-haze ambiguity in
 Fig.~\ref{fig:filters}. Training CNN layers directly on those filter maps lowers
 MAE to 51.4 for HazeCNN and 45.1 for ResSE, while ImageNet pretraining pushes
 MobileNetV3-S down to 41.8 at 17 to 54 times fewer FLOPs
+% [REVIEW][IDEA] Super interesting finding that PFRML's prototypes hurt regression and create horizontal bands! Since Section III spent a lot of space explaining how prototypes helped in Wang et al. (2026), adding 1 sentence here on why they backfired on PM25Vision (e.g. strong classification loss collapsing within-bin continuous variation) would tie the story together.
 (Table~\ref{tab:footprint}). Adding PFRML's prototype branch hurts regression:
 PFRML full lands at 44.1, worse than the plain MobileNetV3-S backbone underneath
 it, and its outputs cluster into horizontal bands around discrete prototype
@@ -1117,12 +1151,14 @@ and season and three-quarters of test images lie within 25~km of a training
 photo, predicting typical local AQI for that month works well near seen
 stations. Outside 25~km, however, Metadata MLP degrades to 48.6 MAE with
 $R^2 = -0.05$, worse than a constant predictor, whereas Fusion R1 holds 39.3
+% [REVIEW][UNCLEAR] Wait—two paragraphs down you note that zeroing metadata hurts the main head because it never saw a zero vector during training. Doesn't that mean the +8.9 / +4.5 MAE jump here mixes true coordinate reliance with an out-of-distribution zero input? Mentioning the auxiliary head comparison (42.2 vs 35.6) here would feel cleaner.
 ($R^2 = 0.38$) and image-only MobileNetV3-S reaches 39.2. Zeroing the metadata
 input inside the trained Fusion R1 shows the same gap, adding 8.9 MAE on the
 full test set compared with 4.5 beyond 25~km.
 
 Breaking error down by distance to the nearest training photo
 (Fig.~\ref{fig:distance}a) makes this transition clearer. Within 25~km, Metadata
+% [REVIEW][IDEA] At first I wondered how MobileNetV3-S got *more* accurate far away (41.8 overall down to 27.3 beyond 500 km!). Reminding the reader in a few words that distant regions skew cleaner (lower AQI values -> smaller absolute errors, as noted in Section V) would prevent confusion.
 MLP matches Fusion R1. Beyond 100~km its error jumps to 60.7 (100--500~km), and
 the image-only MobileNetV3-S overtakes Fusion R1 with 30.4 MAE at 100--500~km
 and 27.3 beyond 500~km, compared with 37.8 and 44.2 for Fusion R1. Although
@@ -1151,6 +1187,7 @@ standalone MobileNetV3-S) and 32.4 beyond 100~km, where the main head averages
 performs far worse (44.6 to 55.0 across seeds) because the main head never
 encountered a zero metadata embedding during
 training. % [PEER REVIEW - COMPLEX WORDS / SIMPLIFY]:
+% [REVIEW][SIMPLIFY] "avoid stale regional priors" is a bit jargony—try "avoid relying on learned location patterns far from any training station." Also, at this point I wondered how the phone knows it is >100 km from a training station; adding "(by checking distance against the bundled training coordinates, see Section~\ref{sec:deploy})" would clear that up.
 Switching from the main head to the auxiliary head beyond roughly 100~km
 therefore offers a zero-cost way to avoid stale regional priors, though the
 100~km threshold was observed on the test set and needs verification on held-out
@@ -1210,6 +1247,7 @@ paired comparisons statistically indistinguishable.
 
 \subsection{Run-to-run variation}
 
+% [REVIEW][UNCLEAR] If all five reruns of Metadata MLP landed tightly between 35.8 and 37.4, why was the earlier run way up at 40.3? That looks bigger than normal seed noise—did a preprocessing or hyperparameter detail change?
 Because Metadata MLP scored 40.3 in an earlier recorded run yet ranged from 35.8
 to 37.4 across five reruns here, we retrained the top three models across
 multiple seeds (Fig.~\ref{fig:seeds}). Fusion R1 varies very little:
@@ -1271,6 +1309,7 @@ bands while understating extreme pollution events.
 
 Table~\ref{tab:frontier} and Fig.~\ref{fig:frontiermae} compare all four
 frontier agent configurations against our offline models on the shared 200-photo
+% [REVIEW][SIMPLIFY] Two quick readability points: (1) Why is Fusion R1's MAE 31.9 here vs 35.6 on the full test set? A short clause ("lower than 35.6 on the full set due to subset sampling") avoids confusion. (2) Below, "with the latter gap narrowly crossing zero" is slightly imprecise—it's the 95% confidence interval that crosses zero, meaning the difference isn't quite statistically significant.
 sample. When supplied with photo, GPS, and month, Claude Opus 5.5 reaches 28.9
 MAE and Gemini 4 Argon reaches 29.7, compared with 31.9 for Fusion R1 on the
 same subset. Neither gap reaches statistical significance ($-3.1$, CI [$-8.4$,
@@ -1341,6 +1380,7 @@ that prevent any firm conclusion.
 Across all four frontier settings, predictions exhibit a consistent negative
 bias of 15 to 33 AQI points on average, understating high-pollution photos more
 severely than our trained networks (Fig.~\ref{fig:frontierextra}a,
+% [REVIEW][IDEA] The next sentence describes panel (c) of Fig.~\ref{fig:frontierextra} ("Claude and Gemini correlate more tightly with each other..."), so adding "(Fig.~\ref{fig:frontierextra}c)" right there makes sure every panel of that figure is explicitly cited.
 Fig.~\ref{fig:frontierscatter}, Fig.~\ref{fig:frontiersamples}). Claude and
 Gemini correlate more tightly with each other ($\rho = 0.93$) than either does
 with ground truth (0.80 and 0.79), pointing to shared visual heuristics. Higher
@@ -1397,6 +1437,7 @@ Pro using PyTorch at batch size~1. Activation memory sums every intermediate
 layer output across a forward pass, providing an upper bound since mobile
 inference runtimes reuse buffers aggressively.
 
+% [REVIEW][UNCLEAR] Table 3 reports int8 weight sizes (e.g. 1.92 MB for Fusion R1), but did you actually quantise to int8 and measure accuracy, or are those theoretical sizes (1 byte per parameter)? Worth clarifying in the caption since only fp16 \Delta MAE is shown.
 \begin{table*}[!t]
   \centering
   \caption{
@@ -1428,6 +1469,7 @@ Fusion R1 adds only 42\% more FLOPs and roughly 2\,ms of latency over
 MobileNetV3-S while gaining 6.1 MAE points. PFRML matches Fusion R1's FLOP count
 yet runs four times slower because its physics gate and attention pooling
 dispatch many small operations. % [PEER REVIEW - CLARITY FOR CI STUDENTS]:
+% [REVIEW][SIMPLIFY] For CI classmates less familiar with deployment terms, briefly gloss fp32/fp16/quantising (e.g. "Storing weights in 16-bit instead of 32-bit floating point (fp16 vs fp32) halves Fusion R1's file size to 3.85 MB while changing test MAE by only +0.03 points").
 Quantising weights from fp32 to fp16 cuts Fusion R1's file size in half to
 3.85\,MB while shifting test MAE by at most 0.11 points across all models
 ($+0.03$ for Fusion R1).
@@ -1446,6 +1488,7 @@ Quantising weights from fp32 to fp16 cuts Fusion R1's file size in half to
 
 \subsection{Spatial sensitivity via occlusion}
 
+% [REVIEW][UNCLEAR] Two things here: (1) Eq.~\eqref{eq:scatter} is broken again five lines down. (2) Quick method check: did you grey out one cell at a time (49 passes per image), what grey value was used, and for Fusion R1 did you keep GPS/month fixed during occlusion?
 To verify which image regions drive predictions, we greyed out each cell of a
 $7 \times 7$ grid across 300 test photos and recorded the resulting shift in
 predicted AQI (Fig.~\ref{fig:occlusion}). Both Fusion R1 and MobileNetV3-S draw
@@ -1468,6 +1511,7 @@ own.
   \label{fig:occlusion}
 \end{figure*}
 
+% [REVIEW][STYLE] Section VIII puts (RQ1)–(RQ3) right in its headings, so adding "(RQ4)" to this section title (or opening sentence) would make the mapping to all four research questions consistent.
 \section{Deployment Feasibility and Model Selection}
 \label{sec:deploy}
 
@@ -1497,6 +1541,7 @@ bound), staying well below Android's 128\,MB minimum guaranteed Java heap and
 representing 1.4\% of Android~17's 2\,GB foreground cap on a 4\,GB phone. Even
 ResSE, the heaviest network in memory, peaks at 70\,MB.
 
+% [REVIEW][UNCLEAR] Earlier (Section VIII-F) we saw PFRML had the same FLOPs as Fusion R1 yet ran 4x slower because of small ops. Since Fusion R1 adds a Transformer block on top of MobileNetV3-Small, is scaling Pixel 1 latency strictly by 1.42x FLOPs safe? Worth a quick caveat that attention/layer-norm ops may scale worse than convolutions on older phone CPUs.
 Compute latency is tighter on low-end CPUs, though still comfortable for the
 MobileNetV3-based models. MobileNetV3-Small runs in 15.8\,ms in fp32 on a single
 big core of a 2016 Pixel~1 ~\cite{howard2019mobilenetv3}. Since Fusion R1 uses
@@ -1565,6 +1610,7 @@ From a user-safety standpoint, misclassifying a severe smoke episode as ``Good''
 could encourage unsafe outdoor exertion. Any deployed tool should present
 estimates as indicative, show category uncertainty, and link to official
 monitoring feeds whenever connectivity is available, while keeping default
+% [REVIEW][SIMPLIFY] "distilling frontier ... outputs as soft labels" and "quantile regression" are a bit dense for a closing sentence. Suggest briefly glossing them: "training the small model to imitate frontier predictions on unlabelled photos (knowledge distillation), and tail-aware training (sample reweighting or predicting upper quantiles)..."
 inference local so user location stays on the phone. Looking ahead, validation
 tuning of the distance-aware head switch, distilling frontier photo + GPS +
 month outputs as soft labels on unlabelled imagery, and tail-aware training
@@ -1574,6 +1620,7 @@ reduce hazardous-air underestimation.
 \section{Conclusion}
 \label{sec:conclusion}
 
+% [REVIEW][STYLE] Two small precision tweaks: (1) "varies by less than 0.3 points" slightly understates 35.4 \pm 0.3 (try "about 0.3 points"); (2) in the next paragraph, add "on the 200-photo subset" after "matches Fusion R1 using the photo alone" so it isn't mistaken for a full-test result.
 On the global PM25Vision benchmark, our MobileNetV3-Small image-metadata fusion
 network (Fusion R1) reaches a test MAE of 35.6 AQI points, places 90\% of test
 photos within one EPA category, maintains 39.3 MAE beyond 25~km where a
@@ -1634,6 +1681,7 @@ python scripts/data/download_dataset.py   # PM25Vision -> datasets/
 python -m pytest -q                        # unit tests
 \end{lstlisting}
 
+% [REVIEW][SPELLING] Inside the Run order block below, "tectonic final_report.tex" has the wrong filename—the file in report/ is "main.tex" -> change to "tectonic main.tex".
 \textbf{Run order.}
 \begin{lstlisting}
 1.eda-image-datasets.ipynb       # audit, cleaning, EDA
