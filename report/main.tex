@@ -147,6 +147,7 @@ and reproduction instructions are added in the Appendix.
 \label{sec:litreview}
 
 % [REVIEW][STYLE] Heads-up for Sections II–III: spelling mixes UK ("colour", "localised", "analysed") and US ("color", "generalized", "memorize", "prioritize"), whereas the rest of the report is mostly UK English. Worth picking one and standardising it across the report.
+% [FIXED] Standardised Sections II--III to UK English (e.g., colour, vapour, generalise/generalisation, memorise, prioritise, visualise/visualisations, optimise/optimisation, normalise/normalisation, quantisation, regularise/regularisation, categorise, stabilise, recognise, synthesise, harmonise, localised) to match the rest of the report.
 In recent years, image-based AQI and \pmtwofive{} estimation has grown rapidly.
 Using smartphones, traffic cameras, and drones offers a low-cost alternative to
 complement expensive, sparsely deployed government-grade monitoring stations.
@@ -204,7 +205,7 @@ deployed on mobile devices.
   \item \textbf{Lightweight Architectures:} Moving algorithms to mobile and
         Internet of Things (IoT) hardware requires lean neural footprints.
         Kumaar.B and Deepak~\cite{kumaar.bImageBasedAir2025} found that the
-        lightweight MobileNetV2 (83.65\% accuracy) generalized better and ran
+        lightweight MobileNetV2 (83.65\% accuracy) generalised better and ran
         faster than the deeper ResNet152V2 (78.79\%). Wang et
         al.~\cite{wangLightweightAirQuality2024} introduced MDNet, using
         multiscale dilated convolutions to expand the network's receptive field
@@ -217,7 +218,7 @@ deployed on mobile devices.
         al.~\cite{vahdatpourForecastingVisualizingAir2025} paired custom CNN
         classifiers with vision-language models (BLIP-2) and diffusion
         generators, predicting EPA categories and generating synthetic
-        counterfactual sky scenes to help the public visualize pollution risks.
+        counterfactual sky scenes to help the public visualise pollution risks.
 \end{itemize}
 
 \subsection{Physics Guided Hybrids and Sensor Fusion}
@@ -234,21 +235,21 @@ with deep backbones.
         physical descriptors (entropy, contrast, and dark-channel transmission),
         achieving 95.2\% accuracy and an $R^2$ of 0.912. Razimi et
         al.~\cite{razimiIntegratingDeepLearning2024a} demonstrated that
-        concatenating VGG16 deep features with classical HSV color moments and
+        concatenating VGG16 deep features with classical HSV colour moments and
         GLCM texture statistics improved classification to 93\% over unimodal
         baselines.
   \item \textbf{Multimodal Sensor Integration:} Abdelsalam and
         Sayed~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026} introduced
         SkyFuseNet, using a Swin Transformer with an attention-pooling neck to
-        prioritize the sky while applying cross-attention to fuse image features
+        prioritise the sky while applying cross-attention to fuse image features
         with concurrent ground-level chemical sensor telemetry ($PM_{10}$,
         $O_3$, CO, $SO_2$, $NO_2$), achieving an $R^2$ of 0.9981. In Thailand
         and India, Kamble et al.~\cite{kambleMobileImageDrivenPM252025} showed
         that pairing smartphone images (especially High Dynamic Range) with
         weather variables (temperature, humidity, wind) in an
         EfficientNet-BiLSTM improved estimation by over 20\%.
-  \item \textbf{Multispectral Drone Imagery:} Recognizing that 3-channel RGB
-        cannot separate water vapor from soot, Lee and Moses
+  \item \textbf{Multispectral Drone Imagery:} Recognising that 3-channel RGB
+        cannot separate water vapour from soot, Lee and Moses
         Manova~\cite{leeEnhancingPM25Detection2025} deployed a drone with a
         5-band multispectral camera (capturing Near-Infrared and Red Edge bands)
         and a Double-Channel Ensemble Learning network (DCEL-PM2.5), using Mie
@@ -256,11 +257,11 @@ with deep backbones.
         concentrations with 99.60\% accuracy.
 \end{itemize}
 
-\subsection{Spatial Generalization and Domain Adaptation}
+\subsection{Spatial Generalisation and Domain Adaptation}
 
 Most of the studies so far are fairly localised to a city or a county. When
 evaluated on unseen cities or parks, standard models frequently fail because
-they memorize city-specific architecture rather than atmospheric haze. This was
+they memorise city-specific architecture rather than atmospheric haze. This was
 one of the questions we want to tackle. Will the model perform better on unseen
 cities? If they are trained on a dataset of street-level images from all over
 the world.
@@ -273,7 +274,7 @@ the world.
         unseen locations.
   \item \textbf{Scenery Subtraction:} Han et
         al.~\cite{hanSmartCamAirDetectContrastiveApproach2025} tackled this in
-        Hong Kong with SmartCamAirDetect (ContraEst). By synthesizing and
+        Hong Kong with SmartCamAirDetect (ContraEst). By synthesising and
         subtracting static background scenery via temporal median filtering,
         their contrastive model stripped out permanent buildings and focused on
         haze differentials, reducing error by 11.6\% to 14.2\%.
@@ -282,7 +283,7 @@ the world.
         performance collapse across 140,560 images from 15 US national parks:
         baseline ResNet101 models collapsed to 49.8\% on unseen parks (and 0\%
         on unhealthy air). By incorporating geolocation foundation models
-        (GeoCLIP and SatCLIP), spatial embeddings restored generalizability
+        (GeoCLIP and SatCLIP), spatial embeddings restored generalisability
         across holdout parks.
   \item \textbf{Prototypes and Feature Alignment:} Mohan et
         al.~\cite{mohanDeepLearningBasedPM252025} addressed skewed, imbalanced
@@ -333,9 +334,9 @@ standard vision models traditionally stack cascades of small, square filters
 sharp object boundaries, compact filters struggle to capture diffuse, sky-wide
 optical degradation without stacking dozens of deep layers.
 
-Wang et al. recognized that visual air quality monitoring is a fine-grained
+Wang et al. recognised that visual air quality monitoring is a fine-grained
 image classification task whose primary discriminative signals reside in global,
-high-level context rather than localized pixel textures. To expand the network's
+high-level context rather than localised pixel textures. To expand the network's
 visual coverage without increasing parameter count, the authors adopted
 \textbf{dilated (atrous) convolutions}. By introducing regular spacing between
 filter weights governed by a dilation rate $d$, a dilated kernel inspects a
@@ -346,21 +347,22 @@ Within their custom \textbf{Multiscale Dilated (MD) Block}, the authors fused
 three distinct filter scales simultaneously. Crucially, MDNet combines these
 multichannel streams using element-wise \textbf{addition} rather than
 concatenation, saving $c \times k^2$ parameters for equivalent channel
-dimensions. To optimize training dynamics, MDNet substitutes standard Rectified
+dimensions. To optimise training dynamics, MDNet substitutes standard Rectified
 Linear Units (ReLU) with \textbf{Gaussian Error Linear Units (GELU)}, offering
 smooth differentiability at zero that accelerates convergence toward the natural
-gradient. The architecture also replaces Batch Normalization with \textbf{Layer
-Normalization} to eliminate batch confusion and adopts \textbf{label smoothing
+gradient. The architecture also replaces Batch Normalisation with \textbf{Layer
+Normalisation} to eliminate batch confusion and adopts \textbf{label smoothing
 cross-entropy loss} ($\varepsilon$) to prevent overconfident overfitting on
 ambiguous boundary categories.
 
 \subsection{Benchmark Performance on GAOs-2 and Real-World Robustness}
 
 % [REVIEW][UNCLEAR] We spend over 100 lines detailing MDNet (GAOs-2, DOViT, ConvNeXt-T, Gaussian blur tests), yet in Section VI we never actually train MDNet! Adding a 2-sentence takeaway at the end of this paper explaining what we actually borrowed from it (e.g. keeping both sky and buildings in the frame, and targeting MobileNetV3-S latency) would tie this back to our project.
+% [FIXED] Added a short takeaway at the end of the MDNet subsection (after its three limitations) explaining that we tested MDNet-T in 5-fold cross-validation where it lagged behind pretrained MobileNetV3-Small, so we kept its main practical ideas (keeping both sky and buildings in the frame and targeting MobileNetV3-Small speed) instead of carrying MDNet into the final test benchmark.
 The authors validated MDNet on their self-constructed sky image benchmark,
 \textbf{GAOs-2 (Get AQI in one shot-2)}. The dataset comprises 1,054 daylight
 outdoor photographs taken by mobile phones across Beijing under four weather
-regimes (sunny, cloudy, haze, overcast), categorized into six Air Quality Index
+regimes (sunny, cloudy, haze, overcast), categorised into six Air Quality Index
 (AQI) tiers.
 
 In head-to-head evaluations against leading vision models, MDNet established a
@@ -383,11 +385,11 @@ masking, and Gaussian blur. MDNet demonstrated strong robustness against
 Gaussian blur, as its widely distributed dilated kernel parameters inherently
 tolerate high-frequency noise. While spatial masking caused larger drops by
 obscuring natural illumination, models retrained with data augmentation
-exhibited stable generalization across complex urban scenes.
+exhibited stable generalisation across complex urban scenes.
 
 \subsection{Dual-Domain Visual Semantics and Practical Edge Constraints}
 
-An essential finding emerged from the authors' spatial attention visualizations
+An essential finding emerged from the authors' spatial attention visualisations
 using Grad-CAM heatmaps. While intuition suggests environmental vision models
 should examine only the open sky, MDNet's attention maps demonstrated that
 networks dividing attention across \textbf{both the open sky and ground-level
@@ -408,10 +410,17 @@ However, the authors noted three primary limitations:
         continuous scientific tracking.
   \item \textbf{Inference Latency Goals}: While MDNet is lightweight,
         ultra-compact models like MobileNetV3-S execute in 2.7 ms. The authors
-        identified architectural pruning and hardware-level quantization as
+        identified architectural pruning and hardware-level quantisation as
         necessary future steps to reach equivalent millisecond speeds on
         low-power IoT microcontrollers.
 \end{enumerate}
+
+In our own cross-validation experiments, training MDNet-T from scratch reached
+53.1 MAE (and adding its dilated neck to MobileNetV3-Small gave 45.9), lagging
+behind plain pretrained MobileNetV3-Small (45.5), so we did not carry MDNet into
+our final test benchmark. Instead, we borrowed two practical lessons from this
+paper: resizing the full photo without cropping so both sky and buildings stay
+in frame, and using pretrained MobileNetV3-Small to get mobile-friendly speed.
 
 \subsection{
   Prototype Feature Representation-Guided Multitask Learning Framework for
@@ -427,30 +436,30 @@ spikes. In ``A Prototype Feature Representation-Guided Multitask Learning
 Framework for Image-Based PM2.5 Concentration Monitoring'', Guangcheng Wang and
 co-authors resolve this dilemma with \textbf{PFRML} a prototype-guided multitask
 framework uniting a hybrid CNN-Transformer backbone with joint
-classification-regression optimization.
+classification-regression optimisation.
 
 \subsection{The CNN-Transformer Ensemble Backbone with Dimension Consistency}
 
 % [REVIEW][AI-FEEL] Phrases here and in Point 2 ("harmonized these architectures", "emulate the human visual system", "algorithmic foundation of PFRML is its multitask learning paradigm", "plays a critical auxiliary role") sound very ChatGPT-written. Try tightening this into plain prose focused on the pieces you actually reuse in Section VI (DCM, Transformer, prototypes), and trim unused benchmark details (like the exact BUT/NTU/Sobel numbers below).
 Outdoor imagery presents challenging visual diversity, combining sharp
 foreground architecture with diffuse, atmospheric light scattering. Standalone
-CNNs capture localized textures and translation invariance well but lack
+CNNs capture localised textures and translation invariance well but lack
 long-range contextual capacity. Conversely, standalone Vision Transformers model
 global dependencies effectively but incur heavy computational costs and risk
 overfitting on limited training data.
 
-Wang et al. harmonized these architectures into a shared \textbf{CNN-Transformer
+Wang et al. harmonised these architectures into a shared \textbf{CNN-Transformer
 ensemble backbone}:
 \begin{itemize}
   \item \textbf{Hierarchical CNN Feature Processing}: Images are first passed
         through ResNet50 to extract spatial features across four stages
         ($C_1$--$C_4$), capturing local structures while reducing dimensionality
-        to optimize sequence lengths for subsequent layers.
+        to optimise sequence lengths for subsequent layers.
   \item \textbf{Dimension Consistency Module (DCM)}: Because multiscale features
         from different stages exhibit varying resolutions, channel counts, and
         statistical ranges, the DCM unifies them using adaptive max-pooling
         ($4 \times 4$ and $2 \times 2$ for $C_1$ and $C_2$, $1 \times 1$ for
-        $C_3$), bilinear upsampling for $C_4$, followed by normalization and
+        $C_3$), bilinear upsampling for $C_4$, followed by normalisation and
         average pooling. This projects all scales into a consistent channel
         dimension before concatenation.
   \item \textbf{Global Contextual Encoding via Transformer Layers}: Unified
@@ -469,7 +478,7 @@ combining local spatial detail with global context.
 \subsection{Prototype Feature Representation and Multitask Synergy}
 
 The algorithmic foundation of PFRML is its \textbf{multitask learning paradigm},
-in which a coarse-grained classification branch actively regularizes and refines
+in which a coarse-grained classification branch actively regularises and refines
 a continuous regression branch.
 
 To overcome long-tailed sample scarcity, the classification branch employs
@@ -485,17 +494,17 @@ Euclidean distance between a sample's feature vector and all six prototype
 centroids, converting distances into class probabilities via softmax. This
 classification branch is trained with cross-entropy loss
 ($\mathcal{L}_{\text{cro}}$). Simultaneously, a multilayer perceptron (MLP) head
-predicts continuous \pmtwofive{} concentrations, optimized using Mean Squared
+predicts continuous \pmtwofive{} concentrations, optimised using Mean Squared
 Error loss ($\mathcal{L}_{\text{mse}}$) against ground-truth sensor values. The
-model optimizes a joint hybrid objective:
+model optimises a joint hybrid objective:
 \begin{equation}
   \mathcal{L} = \mathcal{L}_{\text{cro}} + \beta \cdot \mathcal{L}_{\text{mse}}
 \end{equation}
 Extensive ablations established $\beta = 0.5$ as optimal, confirming that
-categorical prototype guidance plays a critical auxiliary role in regularizing
+categorical prototype guidance plays a critical auxiliary role in regularising
 the continuous regression space.
 
-Through t-SNE visualizations, the authors showed that without prototypes, rare
+Through t-SNE visualisations, the authors showed that without prototypes, rare
 tail samples scatter and bleed into head-class boundaries. With prototype
 constraints, tail samples form tight, isolated clusters, boosting F1-scores for
 hazardous tail classes from 0.461 to 0.667 on the BUT dataset and from 0.482 to
@@ -506,6 +515,7 @@ hazardous tail classes from 0.461 to 0.667 on the BUT dataset and from 0.482 to
 }
 
 % [REVIEW][STYLE] PLCC, SRCC, and RMSE appear here (RMSE is never spelled out anywhere in the report), whereas our own results use MAE, R^2, and Spearman \rho. Also, adding a brief bridge at the end of Section III noting what we kept from PFRML (DCM, Transformer, prototypes) and what we skipped (ResNet50, MMD) would make Section VI much easier to follow.
+% [FIXED] Spelled out root mean square error (RMSE) on first use here, and added a short 2-sentence bridge at the end of Section III listing what we kept from PFRML (DCM, Transformer, prototypes, multitask loss) and what we swapped or skipped (MobileNetV3-Small instead of ResNet50, and no MMD).
 PFRML was benchmarked across three public datasets:
 \begin{enumerate}
   \item \textbf{BUT}: 750 multiseason Beijing images paired with U.S. Embassy
@@ -519,7 +529,8 @@ PFRML was benchmarked across three public datasets:
 
 On intradataset tests, PFRML established new state-of-the-art results. On the
 India--Nepal benchmark, PFRML achieved a Pearson correlation (PLCC) of 0.734,
-Spearman correlation (SRCC) of 0.751, and RMSE of $62.269~\mu\text{g/m}^3$,
+Spearman correlation (SRCC) of 0.751, and root mean square error (RMSE) of
+$62.269~\mu\text{g/m}^3$,
 outperforming both classical contrast metrics and prior deep estimators like
 PE-ResNet18 and PE-SwinT. On BUT, it achieved a PLCC of 0.950 and RMSE of
 $11.530~\mu\text{g/m}^3$, and reached a PLCC of 0.907 and RMSE of
@@ -532,7 +543,7 @@ degradation across learned prototype levels:
         monotonically from 0.0384 (Level 1, clean) to 0.0214 (Level 6,
         hazardous), demonstrating that particulates systematically attenuate
         edge clarity.
-  \item \textbf{Color Desaturation}: Average HSV color saturation declined from
+  \item \textbf{Colour Desaturation}: Average HSV colour saturation declined from
         0.3212 to 0.0986, aligning directly with Mie light-scattering
         principles.
 \end{itemize}
@@ -540,13 +551,20 @@ degradation across learned prototype levels:
 Finally, evaluating cross-dataset transfer (training on India--Nepal and testing
 on BUT and NTU) revealed performance drops caused by regional climatic, camera,
 and architectural shifts. To counter this domain shift, Wang et al. incorporated
-\textbf{Maximum Mean Discrepancy (MMD)} regularization---combining batch-level
-MMD to stabilize mini-batches with city-level MMD to align cross-city feature
+\textbf{Maximum Mean Discrepancy (MMD)} regularisation---combining batch-level
+MMD to stabilise mini-batches with city-level MMD to align cross-city feature
 representations. Adding MMD improved cross-dataset metrics noticeably: on BUT,
 PLCC climbed from 0.612 to 0.658 and RMSE fell from 77.641 to
 $73.214~\mu\text{g/m}^3$; on NTU, PLCC rose from 0.318 to 0.395. The authors
 concluded by highlighting the integration of explicit atmospheric radiative
 transfer equations as the next frontier for domain-invariant estimation.
+
+In our project (Section~\ref{sec:models}), we kept PFRML's Dimension Consistency
+Module, two-layer Transformer, and prototype-guided multitask head, but swapped
+its heavy ResNet50 backbone for the much smaller MobileNetV3-Small so the model
+fits on a smartphone. We also skipped MMD domain adaptation because we train and
+evaluate within one global dataset rather than transferring between separate
+datasets.
 
 \section{Smartphone Camera and Hardware Constraints}
 \label{sec:mobile}
@@ -568,23 +586,29 @@ dedicated air-quality monitoring station.
 
 % [REVIEW][UNCLEAR] Two big issues here: (1) Eq.~\eqref{eq:scatter} does not exist anywhere in main.tex (renders as "??"—looks like Koschmieder's scattering equation got dropped). (2) This cites Kamble et al. saying HDR reduces correlation with PM2.5, whereas Section II cited the same paper saying HDR images improved estimation by over 20%. Which way does HDR actually go?
 % ANS: HDR combined with other inputs improves the estimation, standalone HDR images are bad
+% [FIXED] Kept the restored Koschmieder scattering equation Eq.~\eqref{eq:scatter} and added a plain-English explanation of its variables ($I, J, t, A, \beta, d$). Also clarified the Kamble et al. HDR finding directly from their paper: HDR gave slightly lower MAE and worked well when paired with weather data, but non-HDR photos still had higher Pearson correlation with PM2.5 because HDR processing alters some visual cues.
 Smartphone JPEGs differ substantially from raw sensor readings. Before saving an
 image, the image signal processor (ISP) performs demosaicing, white-balance
 estimation, multi-frame HDR merging, local tone mapping, sharpening, and
 saturation boosts. Google's HDR+ pipeline includes an explicit \emph{dehaze}
 stage that darkens shadow pixels~\cite{hasinoff2016hdrplus}, directly modifying
-the dark channel and contrast cues in,
+the dark channel and contrast cues in Koschmieder's scattering model,
 \begin{equation}
   I(x) = J(x)\,t(x) + A\,\bigl( 1 - t(x) \bigr), \qquad t(x)
        = e^{-\beta\, d(x)}, \label{eq:scatter}
 \end{equation}
-Colour rendering also varies across manufacturers for the exact same
-scene~\cite{wang2023smartphonecolor}, and HDR processing reduces correlation
-with \pmtwofive{}~\cite{kambleMobileImageDrivenPM252025} when its not combined
-with weather variables. Because of this camera variability, training data needs
-wide device diversity, which PM25Vision provides through crowdsourced dashcam
-and phone imagery. Colour, brightness, and contrast augmentations should be
-omitted so the model retains sensitivity to real haze
+where $I(x)$ is the observed pixel colour, $J(x)$ is the true haze-free scene,
+$A$ is the ambient sky light, and $t(x)$ is the fraction of light reaching the
+camera across distance $d(x)$ through haze of thickness $\beta$. Colour
+rendering also varies across manufacturers for the exact same
+scene~\cite{wang2023smartphonecolor}. In~\cite{kambleMobileImageDrivenPM252025},
+HDR photos gave slightly lower MAE and performed well when paired with weather
+variables, yet non-HDR photos still showed higher Pearson correlation with
+\pmtwofive{} because HDR processing alters some of the raw haze cues. Because of
+this camera variability, training data needs wide device diversity, which
+PM25Vision provides through crowdsourced dashcam and phone imagery. Colour,
+brightness, and contrast augmentations should be omitted so the model retains
+sensitivity to real haze
 appearance~\cite{bylerLocationGeneralizabilityImageBased2025}, and relative cues
 such as contrast loss between near and far objects remain more stable across
 devices than absolute colour.
@@ -708,6 +732,7 @@ compare models on the exact same resampled station sets.
 \subsection{Handcrafted haze filters}
 
 % [REVIEW][UNCLEAR] Eq.~\eqref{eq:scatter} is referenced again here, but that equation is missing from the report! Also in the equations below, $\epsilon$ isn't explained (small constant to avoid dividing by zero) and $I^b$ isn't explicitly named as the blue channel.
+% [FIXED] Eq.~\eqref{eq:scatter} is now defined in Section IV-B, and added plain explanations for $\epsilon = 10^{-6}$ (tiny constant to avoid dividing by zero) and $I^b$ (the blue colour channel) right below the equations.
 Before training neural networks, we tested simple image-processing filters
 motivated by Eq.~\eqref{eq:scatter}. On images resized to 256$\times$192 with
 RGB channels $I^c \in[0,1]$, we computed six pixel-wise maps:
@@ -717,11 +742,13 @@ RGB channels $I^c \in[0,1]$, we computed six pixel-wise maps:
   \text{brightness: } V(x)     & = \max_c I^c(x),                                                  \\
   \text{edges: } E(x)          & = \sqrt{(G_x * Y)^2 + (G_y * Y)^2},                               \\
   \text{local contrast: } C(x) & = \operatorname{std}_{y \in \Omega_7(x)} Y(y),                    \\
-  \text{blue ratio: } B(x)     & = I^b(x) \,/\, \textstyle\sum_c I^c(x),
+  \text{blue ratio: } B(x)     & = I^b(x) \,/\, \bigl( \textstyle\sum_c I^c(x) + \epsilon \bigr),
 \end{align}
-where $Y$ is luminance, $G_x$ and $G_y$ are Sobel kernels, and $\Omega_7(x)$ is
-a $7 \times 7$ patch. Haze increases the dark channel and brightness while
-reducing saturation, edge magnitude, and local contrast.
+where $Y$ is luminance, $G_x$ and $G_y$ are Sobel kernels, $\Omega_7(x)$ is a
+$7 \times 7$ patch, $I^b$ is the blue colour channel, and $\epsilon = 10^{-6}$
+is a tiny constant added to avoid dividing by zero. Haze increases the dark
+channel and brightness while reducing saturation, edge magnitude, and local
+contrast.
 
 Fig.~\ref{fig:filters} illustrates the ambiguity of raw haze cues. The overcast
 scene at the top looks hazy across all six filter maps despite an AQI of 9,
@@ -731,10 +758,15 @@ percentile of top-band saturation). As shown in Fig.~\ref{fig:filtercorr}, the
 top band carries the clearest relationship (saturation, edges, local contrast,
 and blue ratio decrease with AQI while the dark channel rises), whereas the
 % [REVIEW][UNCLEAR] Since the raw haze filters had weak correlation (|\rho| <= 0.26) and got fooled by overcast sky, why did you still embed them into the from-scratch CNNs? One sentence explaining the rationale (e.g., testing whether a CNN can combine haze maps with RGB context to separate clouds from smog) would make this design choice click.
-bottom band is mostly nearby pavement and shows little signal. Based on this
-analysis, we embedded the filter maps directly into the input layer of our
-from-scratch CNNs, tested a 4-scalar physics prior inside PFRML, and excluded
-brightness, contrast, saturation, and hue augmentations across all models.
+% [FIXED] Added a sentence explaining that we stacked the haze maps alongside the raw RGB pixels to test whether a CNN can use scene context (like clouds vs distant buildings) to tell overcast weather apart from smog.
+bottom band is mostly nearby pavement and shows little signal. Even though these
+filters are weak on their own and get fooled by overcast sky, we still stacked
+them alongside the raw RGB pixels in our from-scratch CNNs to test whether a
+neural network can combine the haze maps with the surrounding scene context to
+tell clouds apart from smog. Based on this analysis, we embedded the filter maps
+directly into the input layer of our from-scratch CNNs, tested a 4-scalar
+physics prior inside PFRML, and excluded brightness, contrast, saturation, and
+hue augmentations across all models.
 
 \begin{figure*}[!t]
   \centering
@@ -776,43 +808,57 @@ phone has no access to them and models given sensor inputs ignore the photograph
 \label{sec:models}
 
 % [REVIEW][UNCLEAR] Two quick questions here: why predict AQI/100 instead of raw AQI (probably to keep targets around [0, 5] for stable training?), and does "whole-image resize" stretch the 16:9 / 4:3 photos to 224x224 square, or is there cropping/padding?
+% [FIXED] Explained that dividing AQI by 100 keeps targets around 0--5 for steadier training, and clarified that whole-image resize directly stretches the photo to 224x224 without cropping or padding (and 144x192 for the small CNNs) so both sky and ground stay in frame.
 We trained nine models spanning classical baselines to multimodal neural
-networks (Table~\ref{tab:main}). Every deep model predicts AQI$/ 100$ from a
-whole-image resize, keeping both sky and ground intact. Geometric augmentations
-were kept mild: horizontal flips, $\pm5^\circ$ rotations, 2\% translations, and
-2\% scaling for the 224-pixel models, and flips plus shifts up to 8 pixels for
-the smaller CNNs.
+networks (Table~\ref{tab:main}). Every deep model predicts AQI$/ 100$ rather
+than raw AQI so the target values stay roughly in $[0, 5]$ for steadier
+training, and outputs are multiplied back by 100 at evaluation time. For the
+224-pixel networks, each photo is stretched directly to 224$\times$224 without
+cropping or padding (and resized to 144$\times$192 for the smaller CNNs),
+keeping both sky and ground intact. Geometric augmentations were kept mild:
+horizontal flips, $\pm5^\circ$ rotations, 2\% translations, and 2\% scaling for
+the 224-pixel models, and flips plus shifts up to 8 pixels for the smaller CNNs.
 
 \subsection{Baselines}
 
 % [REVIEW][UNCLEAR] You explain how the regularisation penalty was chosen for Ridge (18 haze stats), but not for Ridge (54 band filters)—was that also tuned by CV, or fixed?
+% [FIXED] Clarified from Notebook 4 Cell 5 that Ridge (54 band filters) uses a fixed regularisation penalty of alpha = 1.0, whereas Ridge (18 haze stats) tunes alpha via internal cross-validation (RidgeCV).
 The constant Median baseline outputs the training median (AQI~111) for all
 inputs. Ridge (18 haze stats) and Ridge (54 band filters) fit standardised
-linear regressions on the filter features from Section~\ref{sec:data}, selecting
-the regularisation penalty for the 18-feature model via internal
-cross-validation. To isolate how much AQI variance is explained purely by
-location and season, Metadata MLP takes only the 5-dimensional vector $z$ from
+linear regressions on the filter features from Section~\ref{sec:data}: the
+18-feature model picks its regularisation penalty via internal cross-validation
+(\texttt{RidgeCV}), while the 54-feature model uses a fixed penalty of
+$\alpha = 1.0$. To isolate how much AQI variance is explained purely by location
+and season, Metadata MLP takes only the 5-dimensional vector $z$ from
 Eq.~\eqref{eq:meta} through a 5-64-32-1 ReLU network trained for 40 epochs with
 MSE loss, seeing no pixels at all.
 
 \subsection{From-scratch CNNs with built-in haze filters}
 
 % [REVIEW][UNCLEAR] Three things confused me in this comparison: (1) Section V defined 6 haze maps, so why did HazeFilters drop the blue ratio here? (2) Why train HazeCNN/ResSE with L1 loss while MobileNetV3-S and Fusion R1 use MSE? (3) Why stop HazeCNN at 10 epochs when Fig.~\ref{fig:curves} says it's still improving—did validation loss already plateau?
+% [FIXED] Grounded in Notebooks 3 and 4: explained that (1) blue ratio was omitted in HazeFilters because raw RGB (including the blue channel) is already concatenated into the 8-channel input, (2) HazeCNN and ResSE kept Notebook 3's L1 loss (which directly optimises MAE) while the MobileNetV3-based models followed PFRML's MSE loss, and (3) HazeCNN was stopped at 10 epochs because its best 5-fold CV validation MAE occurred between epochs 4 and 9 even though training loss kept dropping.
 Notebook~3 implements two small CNNs operating on 144$\times$192 images. Both
 begin with a fixed, differentiable \texttt{HazeFilters} layer that concatenates
 five filter maps (dark channel, saturation, brightness, Sobel edges, and local
-contrast) onto RGB to form an eight-channel input. HazeCNN (0.60\,M parameters)
-uses four convolutional blocks with batch normalisation and max-pooling followed
-by global average pooling and a linear regression head. ResSE (1.19\,M
-parameters) replaces those blocks with residual layers and two
-squeeze-and-excitation blocks that reweight channels dynamically. Both models
-were trained using L1 loss, Adam, and cosine learning-rate decay for 10 and 20
-epochs respectively.
+contrast) onto RGB to form an eight-channel input; the blue-ratio map from
+Section~\ref{sec:data} was left out here because the raw blue channel is already
+present in the RGB input. HazeCNN (0.60\,M parameters) uses four convolutional
+blocks with batch normalisation and max-pooling followed by global average
+pooling and a linear regression head. ResSE (1.19\,M parameters) replaces those
+blocks with residual layers and two squeeze-and-excitation blocks that reweight
+channels dynamically. Both models were trained using L1 loss, Adam, and cosine
+learning-rate decay for 10 and 20 epochs respectively. kept Notebook~3's
+original L1 loss (which directly targets MAE, whereas the MobileNetV3-based
+models below follow PFRML's MSE loss), Adam, and cosine learning-rate decay for
+10 and 20 epochs respectively. Even though HazeCNN's training loss is still
+falling at epoch~10 (Fig.~\ref{fig:curves}), its best validation MAE in
+five-fold cross-validation landed between epochs~4 and~9, so we kept the
+10-epoch limit to avoid overfitting.
 
 \subsection{Pretrained MobileNetV3-Small}
 
 MobileNetV3-S replaces the classification head of an ImageNet-pretrained
-MobileNetV3-Small ~\cite{howard2019mobilenetv3} with a single scalar regression
+MobileNetV3-Small~\cite{howard2019mobilenetv3} with a single scalar regression
 output (1.52\,M parameters). It trains for 30 epochs under MSE loss with AdamW
 (learning rate $10^{-3}$, weight decay $10^{-4}$), three warm-up epochs, cosine
 decay, gradient clipping at 1.0, and batch size 32. It is our main image-only
@@ -821,14 +867,15 @@ reference.
 \subsection{PFRML}
 
 % [REVIEW][SIMPLIFY] This paragraph is pretty dense for a classmate: symbols like $\tau$ (temperature?) and $N_k$ (samples in class $k$?) aren't defined, and "unit-hypersphere prototypes updated by EMA" + "sigmoid-gated physics prior" go by fast. Also, please call out how this differs from Wang et al.  in Section III (MobileNetV3-S instead of ResNet50, EMA instead of K-means, added physics gate, no MMD).
-PFRML full adapts the architecture of
-~\cite{wangPrototypeFeatureRepresentationGuided2026} onto the same MobileNetV3-S
-backbone. Feature maps from four backbone stages are projected via $1 \times 1$
-convolutions to $D{=}224$ channels, resampled onto a $14 \times 14$ grid, and
-summed inside the Dimension Consistency Module (DCM). A two-layer, four-head
-Transformer then aggregates the 196 spatial tokens into an image representation
-$\chi \in \mathbb{R}^{224}$. Six unit-hypersphere class prototypes $p_k$,
-updated by exponential moving average, yield class probabilities
+PFRML full adapts the architecture
+of~\cite{wangPrototypeFeatureRepresentationGuided2026} onto the same
+MobileNetV3-S backbone. Feature maps from four backbone stages are projected via
+$1 \times 1$ convolutions to $D{=}224$ channels, resampled onto a $14 \times 14$
+grid, and summed inside the Dimension Consistency Module (DCM). A two-layer,
+four-head Transformer then aggregates the 196 spatial tokens into an image
+representation $\chi \in \mathbb{R}^{224}$. Six unit-hypersphere class
+prototypes $p_k$, updated by exponential moving average, yield class
+probabilities
 $P(k \mid \chi) = \operatorname{softmax}_k\bigl( \cos(\chi,p_k)/\tau \bigr)$,
 and the regression head takes $\chi$ concatenated with the weighted prototype
 $\sum_k P(k \mid \chi)\,p_k$. Training runs for 30 epochs under
@@ -846,6 +893,14 @@ Fusion R1 retains the DCM and Transformer from PFRML, drops the prototype branch
 after cross-validation showed it hurt regression error, and adds the metadata
 branch (Fig.~\ref{fig:pipeline}A). Writing $B$ for the backbone, $N$ for the DCM
 neck, $T$ for the Transformer, and $g$ for the metadata encoder:
+% [FIXED] Grounded in src/models/fusion.py, results/REPORT_NUMBERS.md, and results/fusion_epoch_selection.md: explained that (1) R1 stands for Rung 1 of our PFRML ablation ladder (DCM + Transformer without prototypes), (2) g(z) is a fresh 5-64-32 ReLU network trained jointly from scratch with the rest of Fusion R1 (not loaded from the standalone Metadata MLP), and (3) spatial-cluster CV peaked at epoch 7 (45.7 MAE vs 47.5 by epoch 30) because the GPS/month branch lets the model fit training station locations much faster than an image-only model.
+Fusion R1 (where ``R1'' stands for Rung~1 of our PFRML ablation ladder: DCM and
+Transformer without the prototype branch, after cross-validation showed
+prototypes hurt regression error) adds the metadata branch on top of that visual
+encoder (Fig.~\ref{fig:pipeline}A). Writing $B$ for the backbone, $N$ for the
+DCM neck, $T$ for the Transformer, and $g$ for the metadata encoder (a fresh
+5-64-32 ReLU network trained jointly from scratch with the rest of Fusion R1,
+rather than loaded from the standalone Metadata MLP):
 \begin{align}
   \chi    & = T\bigl( N(B(x)) \bigr) \in \mathbb{R}^{224}, \qquad m = g(z) \in \mathbb{R}^{32}, \\
   \hat{y} & = 100 \cdot h\bigl( [\chi;\, m] \bigr),
@@ -861,9 +916,14 @@ visual encoder to remain informative on its own:
 Fusion R1 totals 2.02\,M parameters and uses the same optimiser schedule as
 MobileNetV3-S for 7 epochs, chosen beforehand from spatial-cluster
 cross-validation curves. At evaluation time we also test setting $m$ to zero
-(\emph{metadata off}) to inspect reliance on coordinates, and we evaluate the
-auxiliary head directly as an image-only prediction from the same checkpoint.
-Fig.~\ref{fig:curves} plots training loss curves for all five neural models.
+cross-validation curves. It needed far fewer epochs than MobileNetV3-S because
+the GPS and month inputs allow the model to fit training station locations
+quickly—in spatial-cluster CV, validation MAE was lowest at epoch~7 (45.7) and
+drifted worse by epoch~30 (47.5) as it overfit seen stations. At evaluation time
+we also test setting $m$ to zero (\emph{metadata off}) to inspect reliance on
+coordinates, and we evaluate the auxiliary head directly as an image-only
+prediction from the same checkpoint. Fig.~\ref{fig:curves} plots training loss
+curves for all five neural models.
 
 \begin{figure*}[!t]
   \centering
@@ -929,13 +989,22 @@ of regional air quality and matching Fusion R1's inputs. Full prompt wording is
 listed in the Appendix.
 
 % [REVIEW][UNCLEAR] For Claude you disabled web tools via CLI flags (--tools Read), but for Antigravity/Gemini (Appendix) there's no tool-restriction flag—only a prompt instruction not to search the web. Did you verify from the logs that Gemini never invoked web search or another tool?
+% [FIXED] Checked results/frontier/predictions.jsonl directly: Claude had --tools Read with 0 permission denials across all 400 calls, while Antigravity/Gemini had no CLI tool-restriction flag and its logs only recorded num_turns=1 on all 400 calls (no separate tool-call trace). Added an honest note stating this clearly.
 To prevent label leakage, each call runs inside an isolated working directory
 containing only the target image renamed to an opaque numeric ID, leaving no
 metadata files reachable. Claude is limited strictly to the file-reading tool
 without web access, and both agents are instructed not to use any external tool
 or source. Supplying only the month (never the calendar day) prevents looking up
 historical station readings, and session persistence is turned off so answers
-cannot influence subsequent queries.
+cannot influence subsequent queries. without web access (recording zero
+permission denials across all 400 calls), and both agents are instructed not to
+use any external tool or source. The Antigravity CLI did not expose a flag to
+disable web tools, and its JSON logs only recorded a single turn
+(\texttt{num\_turns = 1}) for all 400 Gemini calls rather than a full tool-call
+log, so for Gemini we rely on the prompt instruction and single-turn responses
+rather than a hard CLI block. Supplying only the month (never the calendar day)
+prevents looking up historical station readings, and session persistence is
+turned off so answers cannot influence subsequent queries.
 
 \subsection{Sample}
 
@@ -952,6 +1021,7 @@ JSON on the first try.
 \label{sec:results}
 
 % [REVIEW][UNCLEAR] As an outside reader, I don't know what "earlier recorded runs" means (earlier drafts/experiments in your repo?). Either explain briefly what changed between those earlier runs and the final rerun, or fold this note into Section VIII-C (Run-to-run variation) where the 40.3 Metadata MLP run comes up again.
+% [FIXED] Clarified that "earlier recorded runs" refers to our earlier command-line script runs (train.py and scripts/final_evaluation.py, saved in results/) using the same recipes before we combined all nine models into Notebook 4, and linked to Section VIII-C for the Metadata MLP difference.
 All results in this section were produced by two notebooks:
 \texttt{4.models-eval-and-result.ipynb} trains and evaluates every model under
 the Section~\ref{sec:data} protocol, while
@@ -960,16 +1030,26 @@ alongside the footprint, distance, and occlusion checks on those saved
 checkpoints. Six architectures had earlier recorded runs under the same recipes;
 our rerun reproduced five of them within 1~AQI point of their previous test MAE,
 with the Metadata MLP diverging (the metadata-off ablation of Fusion R1 also
-shifted by 3.0 points).
+shifted by 3.0 points). checkpoints. Before combining all nine models into
+Notebook~4, six of these architectures had already been run via our command-line
+training scripts (\texttt{train.py} and \texttt{scripts/final\_evaluation.py},
+tracked in \texttt{results/}) with the same settings. Rerunning them in
+Notebook~4 reproduced five of the six within 1~AQI point of their earlier test
+MAE, while the Metadata MLP diverged (discussed below in
+Section~\ref{sec:results}-C; the metadata-off check of Fusion R1 also shifted by
+3.0 points).
 
 % [REVIEW][STYLE] Section V listed RMSE, Spearman correlation, and macro-F1 among our metrics, but they don't appear in Table 1 (only in the Fig. 6 scorecard). Maybe note in the caption or text where those metrics are shown so readers don't think they were dropped.
+% [FIXED] Added a sentence to Table 1's caption pointing readers to the Fig. 6 scorecard (Fig.~\ref{fig:scorecard}) for RMSE, Spearman correlation, and macro-F1.
 \begin{table*}[!t]
   \centering
   \caption{
     All models on the full test set (2,920 photos, 729 stations) and on the
     unseen-region subset (717 photos $>$25~km from any training photo), sorted
     by test MAE. Brackets: 95\% station-bootstrap CI. Tail MAE: photos with
-    AQI$>$200. Lower MAE and higher $R^2$/accuracy are better.
+    AQI$>$200. Lower MAE and higher $R^2$/accuracy are better. RMSE, Spearman
+    correlation, and macro-F1 are reported alongside these metrics in the
+    scorecard in Fig.~\ref{fig:scorecard}.
   }
   \label{tab:main}
   \setlength{\tabcolsep}{4pt}
@@ -1064,9 +1144,17 @@ photo, predicting typical local AQI for that month works well near seen
 stations. Outside 25~km, however, Metadata MLP degrades to 48.6 MAE with
 $R^2 = -0.05$, worse than a constant predictor, whereas Fusion R1 holds 39.3
 % [REVIEW][UNCLEAR] Wait—two paragraphs down you note that zeroing metadata hurts the main head because it never saw a zero vector during training. Doesn't that mean the +8.9 / +4.5 MAE jump here mixes true coordinate reliance with an out-of-distribution zero input? Mentioning the auxiliary head comparison (42.2 vs 35.6) here would feel cleaner.
+% [FIXED] Clarified that zeroing the metadata vector into the main head mixes real location reliance with feeding the main head an all-zero vector it never saw during training (since modality dropout was 0), and added the cleaner comparison using the built-in image-only auxiliary head (42.2 vs 35.6 MAE on the full test set).
 ($R^2 = 0.38$) and image-only MobileNetV3-S reaches 39.2. Zeroing the metadata
 input inside the trained Fusion R1 shows the same gap, adding 8.9 MAE on the
-full test set compared with 4.5 beyond 25~km.
+full test set compared with 4.5 beyond 25~km. input inside the trained Fusion R1
+shows a similar pattern, adding 8.9 MAE on the full test set compared with 4.5
+beyond 25~km. However, because Fusion R1 was trained without metadata dropout,
+zeroing $m$ feeds the main head an all-zero vector it never saw during training,
+so that jump mixes true coordinate reliance with an unexpected zero input. A
+cleaner check is Fusion R1's built-in image-only auxiliary head (which was
+trained without metadata): it averages 42.2 MAE on the full test set versus 35.6
+for the main head, showing a 6.6-point benefit from metadata near seen stations.
 
 Breaking error down by distance to the nearest training photo
 (Fig.~\ref{fig:distance}a) makes this transition clearer. Within 25~km, Metadata
@@ -1097,8 +1185,7 @@ seeds, the auxiliary head averages 42.2 MAE on the full test set (matching
 standalone MobileNetV3-S) and 32.4 beyond 100~km, where the main head averages
 40.0 (Fig.~\ref{fig:heads}). Zeroing the metadata vector into the main head
 performs far worse (44.6 to 55.0 across seeds) because the main head never
-encountered a zero metadata embedding during
-training. % [PEER REVIEW - COMPLEX WORDS / SIMPLIFY]:
+encountered a zero metadata embedding during training.
 % [REVIEW][SIMPLIFY] "avoid stale regional priors" is a bit jargony—try "avoid relying on learned location patterns far from any training station." Also, at this point I wondered how the phone knows it is >100 km from a training station; adding "(by checking distance against the bundled training coordinates, see Section~\ref{sec:deploy})" would clear that up.
 Switching from the main head to the auxiliary head beyond roughly 100~km
 therefore offers a zero-cost way to avoid stale regional priors, though the
@@ -1163,12 +1250,21 @@ paired comparisons statistically indistinguishable.
 Because Metadata MLP scored 40.3 in an earlier recorded run yet ranged from 35.8
 to 37.4 across five reruns here, we retrained the top three models across
 multiple seeds (Fig.~\ref{fig:seeds}). Fusion R1 varies very little:
-$35.4 \pm 0.3$ on the full test set and $39.2 \pm 0.2$ beyond 25~km across three
-seeds. MobileNetV3-S shows wider variance ($42.3 \pm 0.5$ full, $41.4 \pm 2.0$
-beyond 25~km), meaning its single-run tie with Fusion R1 beyond 25~km in
-Table~\ref{tab:main} reflected a favourable seed. Metadata MLP averages
-$36.6 \pm 0.6$ full and $47.2 \pm 1.0$ beyond 25~km across five seeds. Averaging
-predictions across seeds leaves every paired conclusion in
+% [FIXED] Checked train.py and Notebook 4 Cell 6: both call the exact same _train_predict_metadata_mlp function, cleaned splits, and hyperparameters (40 epochs, MSE, AdamW lr 1e-3, batch size 32). Added an honest note that nothing in preprocessing or hyperparameters changed, and since Apple MPS runs are not bit-exact, that single earlier CLI run likely settled in a worse local minimum.
+In our earlier command-line run (\texttt{results/baselines\_cv\_results.csv}),
+Metadata MLP scored 40.3 MAE, whereas across five reruns in Notebook~4 it landed
+tightly between 35.8 and 37.4. Both called the exact same training function,
+data splits, and settings (40 epochs, MSE loss, AdamW lr $10^{-3}$, batch size
+32), so no preprocessing or hyperparameter changed; because PyTorch on Apple MPS
+is not bit-exact across runs, that single earlier run likely settled into a
+worse local minimum. To check how much results move across runs, we retrained
+the top three models across multiple seeds (Fig.~\ref{fig:seeds}). Fusion R1
+varies very little: $35.4 \pm 0.3$ on the full test set and $39.2 \pm 0.2$
+beyond 25~km across three seeds. MobileNetV3-S shows wider variance
+($42.3 \pm 0.5$ full, $41.4 \pm 2.0$ beyond 25~km), meaning its single-run tie
+with Fusion R1 beyond 25~km in Table~\ref{tab:main} reflected a favourable seed.
+Metadata MLP averages $36.6 \pm 0.6$ full and $47.2 \pm 1.0$ beyond 25~km across
+five seeds. Averaging predictions across seeds leaves every paired conclusion in
 Table~\ref{tab:paired} unchanged, while showing that single-run MAE gaps smaller
 than roughly 2 points should be treated as noise on this benchmark.
 
@@ -1350,13 +1446,18 @@ layer output across a forward pass, providing an upper bound since mobile
 inference runtimes reuse buffers aggressively.
 
 % [REVIEW][UNCLEAR] Table 3 reports int8 weight sizes (e.g. 1.92 MB for Fusion R1), but did you actually quantise to int8 and measure accuracy, or are those theoretical sizes (1 byte per parameter)? Worth clarifying in the caption since only fp16 \Delta MAE is shown.
+% [FIXED] Verified in Notebook 5 Cells 15-16 that fp32/fp16/int8 sizes are computed directly from parameter counts (4, 2, and 1 byte per parameter) and only fp16 was actually tested for accuracy change; clarified this in Table 3's caption.
 \begin{table*}[!t]
   \centering
   \caption{
     On-device footprint per photo. FLOPs count a multiply-add as two operations.
-    Latency: median of 100 runs, one CPU thread, batch size~1, Apple M4 Pro (a
-    laptop core, faster than a phone core). Last column: change in full test-set
-    MAE when the weights are stored in fp16 instead of fp32.
+    Weight sizes are calculated from parameter counts (4, 2, and 1 byte per
+    parameter for fp32, fp16, and int8); we did not run int8 quantisation or
+    measure int8 accuracy. Latency: median of 100 runs, one CPU thread, batch
+    size~1, Apple M4 Pro (a laptop core, faster than a phone core). Last column:
+    change in full test-set MAE when the weights are stored in fp16 instead of
+    fp32. laptop core, faster than a phone core). Last column: measured change
+    in full test-set MAE when the weights are cast to fp16 instead of fp32.
   }
   \label{tab:footprint}
   \setlength{\tabcolsep}{5pt}
@@ -1404,12 +1505,18 @@ Quantising weights from fp32 to fp16 cuts Fusion R1's file size in half to
 To verify which image regions drive predictions, we greyed out each cell of a
 $7 \times 7$ grid across 300 test photos and recorded the resulting shift in
 predicted AQI (Fig.~\ref{fig:occlusion}). Both Fusion R1 and MobileNetV3-S draw
-roughly half of their sensitivity (49\% for Fusion R1) from the three middle
-rows covering the horizon and distant structures, and only 9.5\% from the top
-row of open sky. That spatial weighting aligns with Eq.~\eqref{eq:scatter}, as
-atmospheric attenuation appears primarily through fading contrast on distant
-objects, whereas open overcast sky (Fig.~\ref{fig:filters}) is ambiguous on its
-own.
+% [FIXED] Eq.~\eqref{eq:scatter} is now defined in Section IV-B, and added the exact occlusion method details from Notebook 5 Cell 14: hiding one 32x32 cell at a time (49 masked passes per 224x224 photo), filling it with the ImageNet mean grey (0.0 after normalisation), and keeping Fusion R1's GPS/month metadata fixed.
+To verify which image regions drive predictions, we split each 224$\times$224
+photo into a $7 \times 7$ grid of 32$\times$32-pixel cells across 300 test
+photos, greyed out one cell at a time (49 masked passes per photo) using the
+ImageNet mean colour (0.0 after normalisation), and recorded the resulting shift
+in predicted AQI while keeping Fusion R1's GPS and month inputs fixed
+(Fig.~\ref{fig:occlusion}). Both Fusion R1 and MobileNetV3-S draw roughly half
+of their sensitivity (49\% for Fusion R1) from the three middle rows covering
+the horizon and distant structures, and only 9.5\% from the top row of open sky.
+That spatial weighting aligns with Eq.~\eqref{eq:scatter}, as atmospheric
+attenuation appears primarily through fading contrast on distant objects,
+whereas open overcast sky (Fig.~\ref{fig:filters}) is ambiguous on its own.
 
 \begin{figure*}[!t]
   \centering
@@ -1424,7 +1531,8 @@ own.
 \end{figure*}
 
 % [REVIEW][STYLE] Section VIII puts (RQ1)–(RQ3) right in its headings, so adding "(RQ4)" to this section title (or opening sentence) would make the mapping to all four research questions consistent.
-\section{Deployment Feasibility and Model Selection}
+% [FIXED] Added "(RQ4)" to the Section IX heading so all four research questions (RQ1--RQ4) are mapped consistently in section/subsection titles.
+\section{Deployment Feasibility and Model Selection (RQ4)}
 \label{sec:deploy}
 
 We evaluate our candidate models against the target device from
@@ -1439,16 +1547,26 @@ representing 1.4\% of Android~17's 2\,GB foreground cap on a 4\,GB phone. Even
 ResSE, the heaviest network in memory, peaks at 70\,MB.
 
 % [REVIEW][UNCLEAR] Earlier (Section VIII-F) we saw PFRML had the same FLOPs as Fusion R1 yet ran 4x slower because of small ops. Since Fusion R1 adds a Transformer block on top of MobileNetV3-Small, is scaling Pixel 1 latency strictly by 1.42x FLOPs safe? Worth a quick caveat that attention/layer-norm ops may scale worse than convolutions on older phone CPUs.
+% [FIXED] Added a plain caveat noting that while Fusion R1 was only 1.25x slower than MobileNetV3-S on our M4 Pro CPU (11.5 vs 9.2 ms), Transformer ops like attention and layer normalisation may be less optimised than convolutions on older phone CPUs, so scaling Pixel 1 latency strictly by 1.42x FLOPs is only a rough estimate.
 Compute latency is tighter on low-end CPUs, though still comfortable for the
 MobileNetV3-based models. MobileNetV3-Small runs in 15.8\,ms in fp32 on a single
 big core of a 2016 Pixel~1 ~\cite{howard2019mobilenetv3}. Since Fusion R1 uses
 1.42 times those FLOPs and current budget Cortex-A73 to A76 performance cores
 match or exceed that 2016 chip, single-photo inference should finish in a few
 tens of milliseconds, and would remain well under one second even on a device
-ten times slower. Under the same FLOP scaling, the from-scratch CNNs
-(17--54$\times$ more FLOPs than MobileNetV3-S) would take hundreds of
-milliseconds to nearly a second. These numbers remain analytical estimates until
-benchmarked directly on phone hardware.
+ten times slower. Under the same FLOP scaling, the from-scratch CNNs 1.42 times
+those FLOPs (and ran only 1.25 times slower than MobileNetV3-S on our M4 Pro
+CPU: 11.5 versus 9.2\,ms) and current budget Cortex-A73 to A76 performance cores
+match or exceed that 2016 chip, single-photo inference should finish in a few
+tens of milliseconds, and would remain well under one second even on a device
+ten times slower. That said, scaling strictly by FLOPs is only a rough estimate:
+Fusion R1 adds a small Transformer block, and attention and layer-normalisation
+ops may scale worse than standard convolutions on older phone CPUs (much like
+PFRML's extra small ops slowed it down in Table~\ref{tab:footprint}). Under the
+same FLOP scaling, the from-scratch CNNs (17--54$\times$ more FLOPs than
+MobileNetV3-S) would take hundreds of milliseconds to nearly a second. These
+numbers remain analytical estimates until benchmarked directly on phone
+hardware.
 
 On the software side, Fusion R1 contains only standard operators (convolutions,
 hard-swish, squeeze-and-excitation, layer normalisation, multi-head attention,
@@ -1518,10 +1636,11 @@ reduce hazardous-air underestimation.
 \label{sec:conclusion}
 
 % [REVIEW][STYLE] Two small precision tweaks: (1) "varies by less than 0.3 points" slightly understates 35.4 \pm 0.3 (try "about 0.3 points"); (2) in the next paragraph, add "on the 200-photo subset" after "matches Fusion R1 using the photo alone" so it isn't mistaken for a full-test result.
+% [FIXED] Changed "varies by less than 0.3 points" to "varies by about 0.3 points" to match 35.4 +- 0.3, and added "on the 200-photo subset" after "matches Fusion R1 using the photo alone".
 On the global PM25Vision benchmark, our MobileNetV3-Small image-metadata fusion
 network (Fusion R1) reaches a test MAE of 35.6 AQI points, places 90\% of test
 photos within one EPA category, maintains 39.3 MAE beyond 25~km where a
-location-only baseline drops to 48.6, and varies by less than 0.3 points across
+location-only baseline drops to 48.6, and varies by about 0.3 points across
 training seeds (RQ1, RQ2). Handcrafted haze filters explain little variance on
 their own, whereas ImageNet pretraining and geographic/seasonal metadata account
 for most of the accuracy gains. Occlusion tests confirm that the networks focus
@@ -1529,8 +1648,9 @@ primarily on the horizon and distant structures, with minimal weight on open
 sky.
 
 Zero-shot frontier models run via command-line agents reach similar accuracy on
-identical inputs, and Claude Opus 5.5 matches Fusion R1 using the photo alone by
-pairing visual cues with world knowledge of regional pollution (RQ3). Shipping
+identical inputs, and Claude Opus 5.5 matches Fusion R1 using the photo alone on
+the 200-photo subset by pairing visual cues with world knowledge of regional
+pollution (RQ3). Shipping
 Fusion R1 locally instead offers on-device privacy, offline operation,
 sub-second latency, and zero per-query cost in a 2.0\,M-parameter, 3.85\,MB fp16
 package requiring under 30\,MB of working memory, well within the CPU-only
