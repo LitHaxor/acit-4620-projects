@@ -299,46 +299,31 @@ the world.
 \section{Extended Literature Review}
 \label{sec:extlit}
 
-% [REVIEW][SPELLING] "hilighiting" -> "highlighting", "Wang et al " -> "Wang et al. ", and LaTeX opening quotes should be ``...'' instead of ''...'' (same for the other quoted paper titles in Section III). Also check the double tilde "~~\cite" on the next lines and "deep dive on" -> "examine in detail".
 In this section we will deep dive on the two papers that we took inspiration
-from and will be hilighiting the top 3 points from each paper. ''A Lightweight
+from and will be highlighting the top 3 points from each paper. ``A Lightweight
 Air Quality Monitoring Method Based on Multiscale Dilated Convolutional Neural
-Network'' by Wang et al.~\cite{wangLightweightAirQuality2024} and ''Prototype
+Network'' by Wang et al.~\cite{wangLightweightAirQuality2024} and ``Prototype
 Feature Representation-Guided Multitask Learning Framework for Image-Based
-\pmtwofive{} Concentration Monitoring'' by Wang et al ~
-~\cite{wangPrototypeFeatureRepresentationGuided2026}.
+\pmtwofive{} Concentration Monitoring'' by Wang et
+al~\cite{wangPrototypeFeatureRepresentationGuided2026}.
 
-% [REVIEW][IDEA] Structural issue across Section III: the "Point 1 / Main Point 2 / Point 3" headings for both papers are \subsection at the same level as the paper titles (making 8 sibling subsections), and one says "Main Point 2" while the rest say "Point". Making them \subsubsection under each paper—and dropping the repeated "Point 1/2/3" prefixes—would clean up the outline a lot.
 \subsection{
   A Lightweight Air Quality Monitoring Method Based on Multiscale Dilated
   Convolutional Neural Network
 }
 
-% [REVIEW][AI-FEEL] This opening paragraph (and the one for PFRML below) re-introduces air pollution and sparse monitoring stations from scratch using generic phrasing ("Clean air is fundamental to human health", "observational gaps across both urban and rural landscapes"), which we already covered in Sections I–II. Feels like a standalone AI summary pasted in—better to cut the repeated intro and jump straight into why we picked MDNet.
-Clean air is fundamental to human health, yet World Health Organization
-assessments indicate that over $90\%$ of the global population breathes air
-exceeding particulate matter (\pmtwofive{}) guidelines. Although high-precision
-chemical monitoring stations provide accurate reference data, their high cost,
-physical footprint, and sparse deployment create substantial observational gaps
-across both urban and rural landscapes. In response, researchers have made an
-attempt to create low-cost, real-time air quality monitoring networks by
-leveraging smartphones and Internet of Things (IoT) devices.
-
-% [REVIEW][GRAMMAR] "network demands" -> "networks demand", and "requires vast memories and power constraints" -> "requires large memory and exceeds mobile power budgets" (models don't "require constraints").
-However, transformers and deep convolutional network demands tens of millions of
+Transformers and deep convolutional networks demand tens of millions of
 parameters, and billions of floating-point operations (FLOPs). Therefore, it is
 extremely difficult to bring high-accuracy computer vision models to mobile
-hardware as it requires vast memories and power constraints.
+hardware as it requires large memory and exceeds mobile power budgets.
 
-In ''A Lightweight Air Quality Monitoring Method Based on Multiscale Dilated
+In ``A Lightweight Air Quality Monitoring Method Based on Multiscale Dilated
 Convolutional Neural Network'', Zhenyu Wang, Yingdong Yang, and Fucheng Wu
-tackle this challenge by developing \textbf{MDNet}—a compact convolutional
+tackle this challenge by developing \textbf{MDNet} a compact convolutional
 neural network that replaces heavy standard convolutions with an efficient
 multiscale dilated kernel design.
 
-\subsection{
-  Point 1: Re-engineering Receptive Fields via Multiscale Dilated Convolutions
-}
+\subsection{Re-engineering Receptive Fields via Multiscale Dilated Convolutions}
 
 % [REVIEW][AI-FEEL] Heavy AI-style phrasing across these paragraphs ("delineating sharp object boundaries", "primary discriminative signals reside in global, high-level context", "Crucially...", "indispensable photometric references" below). Also two technical claims lost me: how does GELU "accelerate convergence toward the natural gradient", and what is "batch confusion" (maybe small-batch instability)? Simpler, more direct wording in your own voice would help a lot.
 In computer vision, the ``receptive field'' determines the spatial area of an
@@ -369,9 +354,7 @@ Normalization} to eliminate batch confusion and adopts \textbf{label smoothing
 cross-entropy loss} ($\varepsilon$) to prevent overconfident overfitting on
 ambiguous boundary categories.
 
-\subsection{
-  Main Point 2: Benchmark Performance on GAOs-2 and Real-World Robustness
-}
+\subsection{Benchmark Performance on GAOs-2 and Real-World Robustness}
 
 % [REVIEW][UNCLEAR] We spend over 100 lines detailing MDNet (GAOs-2, DOViT, ConvNeXt-T, Gaussian blur tests), yet in Section VI we never actually train MDNet! Adding a 2-sentence takeaway at the end of this paper explaining what we actually borrowed from it (e.g. keeping both sky and buildings in the frame, and targeting MobileNetV3-S latency) would tie this back to our project.
 The authors validated MDNet on their self-constructed sky image benchmark,
@@ -402,9 +385,7 @@ tolerate high-frequency noise. While spatial masking caused larger drops by
 obscuring natural illumination, models retrained with data augmentation
 exhibited stable generalization across complex urban scenes.
 
-\subsection{
-  Point 3: Dual-Domain Visual Semantics and Practical Edge Constraints
-}
+\subsection{Dual-Domain Visual Semantics and Practical Edge Constraints}
 
 An essential finding emerged from the authors' spatial attention visualizations
 using Grad-CAM heatmaps. While intuition suggests environmental vision models
@@ -437,36 +418,18 @@ However, the authors noted three primary limitations:
   Image-Based \pmtwofive{} Concentration Monitoring
 }
 
-% [REVIEW][SPELLING] Six lines down, "revolving \pmtwofive{} concentrations" looks like a typo/wrong word—did you mean "reliable" or "continuous"? Also these first two paragraphs repeat Sections I–II again with generic AI-like phrasing ("broad geographic landscapes", "resolve this dilemma"); you could trim straight to the long-tailed pollution problem.
-Air pollution has grown to be a significant public health concern as population
-and industrial activity increase globally. Because of its microscopic size, fine
-particulate matter \pmtwofive{} can absorb harmful substances and penetrate
-deeply into human organs and cardiovascular systems, affecting both public
-health and larger ecosystems.
-
-Standard electronic monitoring techniques produce revolving \pmtwofive{}
-concentrations, but their implementation is still limited by high costs, huge
-operating footprints, complicated maintenance, and long sample times. This
-leaves substantial coverage gaps in developing countries, where expanding
-physical monitoring grids is financially unfeasible. By contrast, leveraging
-existing traffic surveillance infrastructure and small uncrewed aerial vehicles
-(UAVs) enables continuous, real-time air quality tracking across broad
-geographic landscapes.
-
-Nevertheless, image-based \pmtwofive{} estimation confronts two major hurdles:
-complex background environments and the \textbf{long-tailed distribution of air
+Image-based \pmtwofive{} estimation confronts two major hurdles: complex
+background environments and the \textbf{long-tailed distribution of air
 pollution data}. In real-world environments, clean and moderate air days far
 outnumber severe pollution events, causing standard deep learning algorithms to
 suffer from majority-class gradient bias and fail on rare, hazardous pollution
-spikes. In ''A Prototype Feature Representation-Guided Multitask Learning
+spikes. In ``A Prototype Feature Representation-Guided Multitask Learning
 Framework for Image-Based PM2.5 Concentration Monitoring'', Guangcheng Wang and
-co-authors resolve this dilemma with \textbf{PFRML}---a prototype-guided
-multitask framework uniting a hybrid CNN-Transformer backbone with joint
+co-authors resolve this dilemma with \textbf{PFRML} a prototype-guided multitask
+framework uniting a hybrid CNN-Transformer backbone with joint
 classification-regression optimization.
 
-\subsection{
-  Point 1: The CNN-Transformer Ensemble Backbone with Dimension Consistency
-}
+\subsection{The CNN-Transformer Ensemble Backbone with Dimension Consistency}
 
 % [REVIEW][AI-FEEL] Phrases here and in Point 2 ("harmonized these architectures", "emulate the human visual system", "algorithmic foundation of PFRML is its multitask learning paradigm", "plays a critical auxiliary role") sound very ChatGPT-written. Try tightening this into plain prose focused on the pieces you actually reuse in Section VI (DCM, Transformer, prototypes), and trim unused benchmark details (like the exact BUT/NTU/Sobel numbers below).
 Outdoor imagery presents challenging visual diversity, combining sharp
@@ -503,7 +466,7 @@ outperformed standalone CNNs (ConvNeXt, MobileNetV3) and standalone Transformers
 (Swin Transformer, pure ViT) across all benchmarks, proving the value of
 combining local spatial detail with global context.
 
-\subsection{Point 2: Prototype Feature Representation and Multitask Synergy}
+\subsection{Prototype Feature Representation and Multitask Synergy}
 
 The algorithmic foundation of PFRML is its \textbf{multitask learning paradigm},
 in which a coarse-grained classification branch actively regularizes and refines
@@ -539,8 +502,7 @@ hazardous tail classes from 0.461 to 0.667 on the BUT dataset and from 0.482 to
 0.616 on India--Nepal without harming head-class accuracy.
 
 \subsection{
-  Point 3: Cross-Dataset Validation, Physical Optical Grounding, and Domain
-  Adaptation
+  Cross-Dataset Validation, Physical Optical Grounding, and Domain Adaptation
 }
 
 % [REVIEW][STYLE] PLCC, SRCC, and RMSE appear here (RMSE is never spelled out anywhere in the report), whereas our own results use MAE, R^2, and Spearman \rho. Also, adding a brief bridge at the end of Section III noting what we kept from PFRML (DCM, Transformer, prototypes) and what we skipped (ResNet50, MMD) would make Section VI much easier to follow.
