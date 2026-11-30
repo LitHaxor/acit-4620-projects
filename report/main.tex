@@ -227,15 +227,15 @@ generation of models emerged that fuse physics and environmental telemetry with
 deep backbones.
 
 \begin{itemize}
-  \item \textbf{Physics Guided Deep Models:} Doha et
+  \item \textbf{Physics Guided Deep Models:} Akdim et
         al.~\cite{dohaDeepMultiTaskLearning2026} designed an attention-based
         fusion network combining ResNet50 visual embeddings with three classical
         physical descriptors (entropy, contrast, and dark-channel transmission),
         achieving 95.2\% accuracy and an $R^2$ of 0.912. Razimi et
         al.~\cite{razimiIntegratingDeepLearning2024a} demonstrated that
-        concatenating VGG16 deep features with classical HSV colour moments and
-        GLCM texture statistics improved classification to 93\% over unimodal
-        baselines.
+        concatenating VGG16 deep features with average RGB colour values and
+        Local Binary Pattern (LBP) texture histograms improved classification to
+        around 93\% over unimodal baselines.
   \item \textbf{Multimodal Sensor Integration:} Abdelsalam and
         Sayed~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026} introduced
         SkyFuseNet, using a Swin Transformer with an attention-pooling neck to
@@ -245,7 +245,8 @@ deep backbones.
         and India, Kamble et al.~\cite{kambleMobileImageDrivenPM252025} showed
         that pairing smartphone images (especially High Dynamic Range) with
         weather variables (temperature, humidity, wind) in an
-        EfficientNet-BiLSTM improved estimation by over 20\%.
+        EfficientNet-BiLSTM reduced MAE by over 20\% on their India dataset (and
+        by about 7\% on their Thailand dataset).
   \item \textbf{Multispectral Drone Imagery:} Recognising that 3-channel RGB
         cannot separate water vapour from soot, Lee and Moses
         Manova~\cite{leeEnhancingPM25Detection2025} deployed a drone with a
@@ -268,8 +269,9 @@ world?
   \item \textbf{The Reality Check:} In Accra, Ghana, Nathvani et
         al.~\cite{nathvaniHereNowEvaluating2023} analysed 1.6 million
         street-level images with ResNeXt-101 and Gradient Boosting models. While
-        same-site accuracy reached 70\%-90\%, accuracy dropped to 7\%-20\% on
-        unseen locations.
+        same-site exact-class accuracy for \pmtwofive{} reached 30\%--55\%
+        (70\%--90\% within one neighbouring class), exact accuracy dropped to
+        7\%--20\% on unseen locations.
   \item \textbf{Scenery Subtraction:} Han et
         al.~\cite{hanSmartCamAirDetectContrastiveApproach2025} tackled this in
         Hong Kong with SmartCamAirDetect (ContraEst). By synthesising and
@@ -324,69 +326,29 @@ multiscale dilated kernel design.
 
 \subsubsection{Wider Receptive Fields with Multiscale Dilated Convolutions}
 
-In computer vision, the ``receptive field'' determines the spatial area of an
-image that a convolutional filter observes. When inspecting atmospheric haze,
-standard vision models traditionally stack cascades of small, square filters
-(such as $3 \times 3$ or $7 \times 7$ kernels). While effective at delineating
-sharp object boundaries, compact filters struggle to capture diffuse, sky-wide
-optical degradation without stacking dozens of deep layers. Standard CNNs
-usually stack lots of small $3 \times 3$ filters. That works well for edges and
-small objects, but haze spreads across the whole sky, so small filters need many
-layers before they can see a wide area of the photo.
+Standard CNNs usually stack lots of small $3 \times 3$ filters. That works well
+for edges and small objects, but haze spreads across the whole sky, so small
+filters need many layers before they can see a wide area of the photo.
 
-Wang et al. recognised that visual air quality monitoring is a fine-grained
-image classification task whose primary discriminative signals reside in global,
-high-level context rather than localised pixel textures. To expand the network's
-visual coverage without increasing parameter count, the authors adopted
-\textbf{dilated (atrous) convolutions}. By introducing regular spacing between
-filter weights governed by a dilation rate $d$, a dilated kernel inspects a
-significantly wider spatial area while performing the same number of
-multiplications as a compact kernel. To cover more of the image without adding
-extra weights, Wang et al. used \textbf{dilated convolutions}, which put small
-gaps between the filter weights so each filter looks over a wider patch with the
-same number of multiplications. In their \textbf{Multiscale Dilated (MD) Block},
-they run three dilation scales in parallel and combine them by element-wise
-\textbf{addition} instead of concatenation, which keeps the parameter count
-lower. They also use \textbf{GELU} activations instead of ReLU, \textbf{Layer
-Normalisation} instead of Batch Normalisation (which behaves better with small
-batches), and \textbf{label smoothing} cross-entropy loss so the model is not
-overly confident on borderline AQI classes.
-
-Within their custom \textbf{Multiscale Dilated (MD) Block}, the authors fused
-three distinct filter scales simultaneously. Crucially, MDNet combines these
-multichannel streams using element-wise \textbf{addition} rather than
-concatenation, saving $c \times k^2$ parameters for equivalent channel
-dimensions. To optimise training dynamics, MDNet substitutes standard Rectified
-Linear Units (ReLU) with \textbf{Gaussian Error Linear Units (GELU)}, offering
-smooth differentiability at zero that accelerates convergence toward the natural
-gradient. The architecture also replaces Batch Normalisation with \textbf{Layer
-Normalisation} to eliminate batch confusion and adopts \textbf{label smoothing
-cross-entropy loss} ($\varepsilon$) to prevent overconfident overfitting on
-ambiguous boundary categories.
+To cover more of the image without adding extra weights, Wang et al. used
+\textbf{dilated convolutions}, which put small gaps between the filter weights
+so each filter looks over a wider patch with the same number of multiplications.
+In their \textbf{Multiscale Dilated (MD) Block}, they run three dilation scales
+in parallel and combine them by element-wise \textbf{addition} instead of
+concatenation, which keeps the parameter count lower. They also use
+\textbf{GELU} activations instead of ReLU, \textbf{Layer Normalisation} instead
+of Batch Normalisation (which behaves better with small batches), and
+\textbf{label smoothing} cross-entropy loss so the model is not overly confident
+on borderline AQI classes.
 
 \subsubsection{Benchmark Performance on GAOs-2 and Real-World Robustness}
 
-The authors validated MDNet on their self-constructed sky image benchmark,
-\textbf{GAOs-2 (Get AQI in one shot-2)}. The dataset comprises 1,054 daylight
-outdoor photographs taken by mobile phones across Beijing under four weather
-regimes (sunny, cloudy, haze, overcast), categorised into six Air Quality Index
-(AQI) tiers. They tested MDNet on their own Beijing phone-photo dataset,
-\textbf{GAOs-2}, which has 1,054 daytime images across four weather types
-(sunny, cloudy, haze, overcast) split into six AQI grades.
+They tested MDNet on their own Beijing phone-photo dataset, \textbf{GAOs-2},
+which has 1,054 daytime images across four weather types (sunny, cloudy, haze,
+overcast) split into six AQI grades.
 
-In head-to-head evaluations against leading vision models, MDNet established a
-superior trade-off between compact size and classification accuracy: Compared to
-larger vision models, MDNet was much smaller and still accurate:
+Compared to larger vision models, MDNet was much smaller and still accurate:
 \begin{itemize}
-  \item Compared to \textbf{DOViT} (a Vision Transformer baseline using ViT-B),
-        which achieved 92.8\% accuracy but required 58.1 million parameters and
-        11.3 GFLOPs, MDNet slashed parameters by \textbf{86.7\%} (down to 7.7
-        million) and FLOPs by \textbf{88.5\%} (down to 1.3 GFLOPs) while
-        boosting top-1 accuracy to \textbf{94.2\%}.
-  \item The ultralight \textbf{MDNet-T} variant operated with only \textbf{4.9
-        million parameters and 0.7 GFLOPs}, substantially outperforming
-        competitors like ConvNeXt-T (27.8M parameters, 90.7\% accuracy) and
-        EfficientNetV2-S.
   \item Against \textbf{DOViT} (a ViT-B Vision Transformer at 92.8\% accuracy,
         58.1\,M parameters, and 11.3 GFLOPs), MDNet cut parameters by 86.7\% (to
         7.7\,M) and FLOPs by 88.5\% (to 1.3 GFLOPs) while reaching 94.2\%
@@ -396,48 +358,19 @@ larger vision models, MDNet was much smaller and still accurate:
         parameters, 90.7\% accuracy).
 \end{itemize}
 
-Beyond clean benchmark images, the authors assessed resilience against
-real-world interference by applying perspective distortion, rotation, random
-masking, and Gaussian blur. MDNet demonstrated strong robustness against
-Gaussian blur, as its widely distributed dilated kernel parameters inherently
-tolerate high-frequency noise. While spatial masking caused larger drops by
-obscuring natural illumination, models retrained with data augmentation
-exhibited stable generalisation across complex urban scenes. They also tested
-distortions like rotation, random masking, and Gaussian blur. MDNet handled blur
-fairly well, while masking parts of the image hurt more until they trained with
-data augmentation.
+They also tested distortions like rotation, random masking, and Gaussian blur.
+MDNet handled blur fairly well, while masking parts of the image hurt more until
+they trained with data augmentation.
 
 \subsubsection{Sky Plus Buildings and Mobile Limits}
 
-An essential finding emerged from the authors' spatial attention visualisations
-using Grad-CAM heatmaps. While intuition suggests environmental vision models
-should examine only the open sky, MDNet's attention maps demonstrated that
-networks dividing attention across \textbf{both the open sky and ground-level
-buildings} consistently outperformed sky-only models. Buildings provide
-indispensable photometric references: contrast attenuation, edge softening on
-architectural contours, and natural light reflections off facades deliver vital
-extinction cues that reinforce sky haze observations. One useful result came
-from their Grad-CAM heatmaps: models that looked at \textbf{both the sky and
-buildings} beat models that looked only at the sky. Buildings give the network a
-reference for how much contrast and sharpness are lost over distance, which
-helps separate real haze from plain bright sky.
+One useful result came from their Grad-CAM heatmaps: models that looked at
+\textbf{both the sky and buildings} beat models that looked only at the sky.
+Buildings give the network a reference for how much contrast and sharpness are
+lost over distance, which helps separate real haze from plain bright sky.
 
-However, the authors noted three primary limitations: The paper also listed
-three clear limits:
+The paper also listed three clear limits:
 \begin{enumerate}
-  \item \textbf{Geographic Bias}: GAOs-2 was collected exclusively within
-        Beijing, leaving the model sensitive to domain shifts when encountering
-        distinct regional architecture, aerosol compositions, or lighting
-        conditions.
-  \item \textbf{Coarse-Grained Output}: The framework performs discrete,
-        coarse-grained AQI classification (Grades 1 to 6) rather than continuous
-        regression of exact \pmtwofive{} concentrations, limiting its use for
-        continuous scientific tracking.
-  \item \textbf{Inference Latency Goals}: While MDNet is lightweight,
-        ultra-compact models like MobileNetV3-S execute in 2.7 ms. The authors
-        identified architectural pruning and hardware-level quantisation as
-        necessary future steps to reach equivalent millisecond speeds on
-        low-power IoT microcontrollers.
   \item \textbf{Single City}: GAOs-2 only covers Beijing, so the model may not
         transfer well to other cities with different buildings or weather.
   \item \textbf{Classes Only}: It only predicts six rough AQI grades rather than
@@ -459,51 +392,23 @@ in frame, and using pretrained MobileNetV3-Small to get mobile-friendly speed.
   Image-Based \pmtwofive{} Concentration Monitoring
 }
 
-Image-based \pmtwofive{} estimation confronts two major hurdles: complex
-background environments and the \textbf{long-tailed distribution of air
-pollution data}. In real-world environments, clean and moderate air days far
-outnumber severe pollution events, causing standard deep learning algorithms to
-suffer from majority-class gradient bias and fail on rare, hazardous pollution
-spikes. In ``A Prototype Feature Representation-Guided Multitask Learning
-Framework for Image-Based PM2.5 Concentration Monitoring'', Guangcheng Wang and
-co-authors resolve this dilemma with \textbf{PFRML} a prototype-guided multitask
-framework uniting a hybrid CNN-Transformer backbone with joint
-classification-regression optimisation.
+Image-based \pmtwofive{} estimation faces two main problems: complex street
+backgrounds and a \textbf{long-tailed distribution} where clean and moderate
+days are far more common than severe pollution events. In ``A Prototype Feature
+Representation-Guided Multitask Learning Framework for Image-Based PM2.5
+Concentration Monitoring, Guangcheng Wang and co-authors address this with
+\textbf{PFRML}, a hybrid CNN-Transformer model trained jointly for
+classification and regression.
 
 \subsubsection{CNN-Transformer Backbone and Dimension Consistency}
 
-Outdoor imagery presents challenging visual diversity, combining sharp
-foreground architecture with diffuse, atmospheric light scattering. Standalone
-CNNs capture localised textures and translation invariance well but lack
-long-range contextual capacity. Conversely, standalone Vision Transformers model
-global dependencies effectively but incur heavy computational costs and risk
-overfitting on limited training data.
-
-Wang et al. harmonised these architectures into a shared \textbf{CNN-Transformer
-ensemble backbone}: Plain CNNs are good at local details like edges, while
-Vision Transformers are good at looking across the whole image at once, though
-Transformers are heavy and easy to overfit on small datasets. Wang et al.
-combined both into a \textbf{CNN-Transformer backbone}:
+Plain CNNs are good at local details like edges, while Vision Transformers are
+good at looking across the whole image at once, though Transformers are heavy
+and easy to overfit on small datasets. Wang et al. combined both into a
+\textbf{CNN-Transformer backbone}:
 \begin{itemize}
-  \item \textbf{Hierarchical CNN Feature Processing}: Images are first passed
-        through ResNet50 to extract spatial features across four stages
-        ($C_1$--$C_4$), capturing local structures while reducing dimensionality
-        to optimise sequence lengths for subsequent layers.
-  \item \textbf{Dimension Consistency Module (DCM)}: Because multiscale features
-        from different stages exhibit varying resolutions, channel counts, and
-        statistical ranges, the DCM unifies them using adaptive max-pooling
-        ($4 \times 4$ and $2 \times 2$ for $C_1$ and $C_2$, $1 \times 1$ for
-        $C_3$), bilinear upsampling for $C_4$, followed by normalisation and
-        average pooling. This projects all scales into a consistent channel
-        dimension before concatenation.
-  \item \textbf{Global Contextual Encoding via Transformer Layers}: Unified
-        feature maps are reshaped into sequential vectors, enriched with 2-D
-        learnable positional encodings, and processed through multihead
-        self-attention Transformer layers. This enables the network to emulate
-        the human visual system by dynamically weighting visibility-degraded
-        regions across the entire scene.
   \item \textbf{CNN Features}: An image first goes through ResNet50 to extract
-        feature maps at four stages ($C_1$-$C_4$).
+        feature maps at four stages ($C_1$--$C_4$).
   \item \textbf{Dimension Consistency Module (DCM)}: Because those four stages
         have different sizes and channel counts, the DCM pools or upsamples them
         to the same spatial grid, normalises them, and projects them to the same
@@ -516,71 +421,29 @@ combined both into a \textbf{CNN-Transformer backbone}:
 In their ablations, combining ResNet50 with Transformer layers beat standalone
 CNNs and standalone Transformers.
 
-Ablation tests confirmed that the ResNet50 + ViT ensemble consistently
-outperformed standalone CNNs (ConvNeXt, MobileNetV3) and standalone Transformers
-(Swin Transformer, pure ViT) across all benchmarks, proving the value of
-combining local spatial detail with global context.
-
 \subsubsection{Prototype Learning and Multitask Loss}
 
 Because severe pollution days are rare, PFRML trains a six-class classifier
 alongside a continuous regression head. Photos are grouped into six \pmtwofive{}
-levels (from ``Good'' $\le 35~\mu\text{g/m}^3$ to ``Hazardous''
+levels (from ``Good $\le 35~\mu\text{g/m}^3$ to ``Hazardous
 $> 250~\mu\text{g/m}^3$). Using $K$-means clustering ($K = 6$), the model keeps
 one average feature vector (\textbf{prototype}) per level and updates it as a
 running average during training.
 
-The algorithmic foundation of PFRML is its \textbf{multitask learning paradigm},
-in which a coarse-grained classification branch actively regularises and refines
-a continuous regression branch.
-
-To overcome long-tailed sample scarcity, the classification branch employs
-\textbf{data-driven prototype learning}. Images are assigned to six pseudo-label
-tiers based on \pmtwofive{} concentration thresholds (``Good''
-$\le 35~\mu\text{g/m}^3$ to ``Hazardous'' $> 250~\mu\text{g/m}^3$). During
-training, $K$-means clustering ($K = 6$) establishes cluster centroids in latent
-feature space, which are dynamically updated as the running average vector of
-all samples within each tier.
-
-These centroids act as \textbf{feature prototypes}. The model measures the
-Euclidean distance between a sample's feature vector and all six prototype
-centroids, converting distances into class probabilities via softmax. This
-classification branch is trained with cross-entropy loss
-($\mathcal{L}_{\text{cro}}$). Simultaneously, a multilayer perceptron (MLP) head
-predicts continuous \pmtwofive{} concentrations, optimised using Mean Squared
-Error loss ($\mathcal{L}_{\text{mse}}$) against ground-truth sensor values. The
-model optimises a joint hybrid objective: For each image, the classification
-branch computes the distance to all six prototypes, turns those distances into
-class probabilities with softmax, and trains with cross-entropy loss
-($\mathcal{L}_{\text{cro}}$). At the same time, an MLP head predicts continuous
-\pmtwofive{} with Mean Squared Error loss ($\mathcal{L}_{\text{mse}}$):
+For each image, the classification branch computes the distance to all six
+prototypes, turns those distances into class probabilities with softmax, and
+trains with cross-entropy loss ($\mathcal{L}_{\text{cro}}$). At the same time,
+an MLP head predicts continuous \pmtwofive{} with Mean Squared Error loss
+($\mathcal{L}_{\text{mse}}$):
 \begin{equation}
   \mathcal{L} = \mathcal{L}_{\text{cro}} + \beta \cdot \mathcal{L}_{\text{mse}}
 \end{equation}
-Extensive ablations established $\beta = 0.5$ as optimal, confirming that
-categorical prototype guidance plays a critical auxiliary role in regularising
-the continuous regression space. The authors found $\beta = 0.5$ worked best,
-and showed that adding prototypes kept rare hazardous samples better separated
-and improved tail-class F1 on their datasets.
-
-Through t-SNE visualisations, the authors showed that without prototypes, rare
-tail samples scatter and bleed into head-class boundaries. With prototype
-constraints, tail samples form tight, isolated clusters, boosting F1-scores for
-hazardous tail classes from 0.461 to 0.667 on the BUT dataset and from 0.482 to
-0.616 on India--Nepal without harming head-class accuracy.
+The authors found $\beta = 0.5$ worked best, and showed that adding prototypes
+kept rare hazardous samples better separated and improved tail-class F1 on their
+datasets.
 
 \subsubsection{Datasets and Cross-Dataset Transfer}
 
-PFRML was benchmarked across three public datasets:
-\begin{enumerate}
-  \item \textbf{BUT}: 750 multiseason Beijing images paired with U.S. Embassy
-        measurements ($1\text{--}423~\mu\text{g/m}^3$).
-  \item \textbf{India--Nepal}: 12,240 daylight images from seven Indian cities
-        and Biratnagar, Nepal, evaluated under a strict leave-two-cities-out
-        split to prevent spatial data leakage.
-  \item \textbf{NTU}: 1,300 registered visible and far-infrared (RGB-FIR) image
-        pairs collected in Nantong, China.
-\end{enumerate}
 PFRML was tested on three public datasets: BUT (750 Beijing photos),
 India--Nepal (12,240 photos across eight cities with a leave-two-cities-out
 split), and NTU (1,300 RGB-infrared pairs from China). On India--Nepal it
@@ -589,40 +452,11 @@ reached a Pearson correlation (PLCC) of 0.734, Spearman correlation (SRCC) of
 earlier CNN and Transformer baselines, and the authors also checked that edge
 contrast and colour saturation dropped across their six prototype levels.
 
-On intradataset tests, PFRML established new state-of-the-art results. On the
-India--Nepal benchmark, PFRML achieved a Pearson correlation (PLCC) of 0.734,
-Spearman correlation (SRCC) of 0.751, and root mean square error (RMSE) of
-$62.269~\mu\text{g/m}^3$, outperforming both classical contrast metrics and
-prior deep estimators like PE-ResNet18 and PE-SwinT. On BUT, it achieved a PLCC
-of 0.950 and RMSE of $11.530~\mu\text{g/m}^3$, and reached a PLCC of 0.907 and
-RMSE of $12.554~\mu\text{g/m}^3$ on NTU. When they trained on India--Nepal and
-tested on BUT or NTU, accuracy dropped because of different cities and cameras.
-To reduce this gap, they added \textbf{Maximum Mean Discrepancy (MMD)}
-regularisation to align feature distributions across batches and cities, which
-improved cross-dataset correlation and RMSE.
-
-To verify physical grounding, the authors evaluated quantitative optical
-degradation across learned prototype levels:
-\begin{itemize}
-  \item \textbf{Contrast Attenuation}: Mean Sobel gradient contrast dropped
-        monotonically from 0.0384 (Level 1, clean) to 0.0214 (Level 6,
-        hazardous), demonstrating that particulates systematically attenuate
-        edge clarity.
-  \item \textbf{Colour Desaturation}: Average HSV colour saturation declined
-        from 0.3212 to 0.0986, aligning directly with Mie light-scattering
-        principles.
-\end{itemize}
-
-Finally, evaluating cross-dataset transfer (training on India--Nepal and testing
-on BUT and NTU) revealed performance drops caused by regional climatic, camera,
-and architectural shifts. To counter this domain shift, Wang et al. incorporated
-\textbf{Maximum Mean Discrepancy (MMD)} regularisation---combining batch-level
-MMD to stabilise mini-batches with city-level MMD to align cross-city feature
-representations. Adding MMD improved cross-dataset metrics noticeably: on BUT,
-PLCC climbed from 0.612 to 0.658 and RMSE fell from 77.641 to
-$73.214~\mu\text{g/m}^3$; on NTU, PLCC rose from 0.318 to 0.395. The authors
-concluded by highlighting the integration of explicit atmospheric radiative
-transfer equations as the next frontier for domain-invariant estimation.
+When they trained on India--Nepal and tested on BUT or NTU, accuracy dropped
+because of different cities and cameras. To reduce this gap, they added
+\textbf{Maximum Mean Discrepancy (MMD)} regularisation to align feature
+distributions across batches and cities, which improved cross-dataset
+correlation and RMSE.
 
 In our project (Section~\ref{sec:models}), we kept PFRML's Dimension Consistency
 Module, two-layer Transformer, and prototype-guided multitask head, but swapped
