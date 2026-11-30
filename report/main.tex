@@ -322,7 +322,7 @@ tackle this challenge by developing \textbf{MDNet} a compact convolutional
 neural network that replaces heavy standard convolutions with an efficient
 multiscale dilated kernel design.
 
-\subsection{Wider Receptive Fields with Multiscale Dilated Convolutions}
+\subsubsection{Wider Receptive Fields with Multiscale Dilated Convolutions}
 
 In computer vision, the ``receptive field'' determines the spatial area of an
 image that a convolutional filter observes. When inspecting atmospheric haze,
@@ -364,7 +364,7 @@ Normalisation} to eliminate batch confusion and adopts \textbf{label smoothing
 cross-entropy loss} ($\varepsilon$) to prevent overconfident overfitting on
 ambiguous boundary categories.
 
-\subsection{Benchmark Performance on GAOs-2 and Real-World Robustness}
+\subsubsection{Benchmark Performance on GAOs-2 and Real-World Robustness}
 
 The authors validated MDNet on their self-constructed sky image benchmark,
 \textbf{GAOs-2 (Get AQI in one shot-2)}. The dataset comprises 1,054 daylight
@@ -407,7 +407,7 @@ distortions like rotation, random masking, and Gaussian blur. MDNet handled blur
 fairly well, while masking parts of the image hurt more until they trained with
 data augmentation.
 
-\subsection{Sky Plus Buildings and Mobile Limits}
+\subsubsection{Sky Plus Buildings and Mobile Limits}
 
 An essential finding emerged from the authors' spatial attention visualisations
 using Grad-CAM heatmaps. While intuition suggests environmental vision models
@@ -470,7 +470,7 @@ co-authors resolve this dilemma with \textbf{PFRML} a prototype-guided multitask
 framework uniting a hybrid CNN-Transformer backbone with joint
 classification-regression optimisation.
 
-\subsection{CNN-Transformer Backbone and Dimension Consistency}
+\subsubsection{CNN-Transformer Backbone and Dimension Consistency}
 
 Outdoor imagery presents challenging visual diversity, combining sharp
 foreground architecture with diffuse, atmospheric light scattering. Standalone
@@ -521,7 +521,7 @@ outperformed standalone CNNs (ConvNeXt, MobileNetV3) and standalone Transformers
 (Swin Transformer, pure ViT) across all benchmarks, proving the value of
 combining local spatial detail with global context.
 
-\subsection{Prototype Learning and Multitask Loss}
+\subsubsection{Prototype Learning and Multitask Loss}
 
 Because severe pollution days are rare, PFRML trains a six-class classifier
 alongside a continuous regression head. Photos are grouped into six \pmtwofive{}
@@ -569,7 +569,7 @@ constraints, tail samples form tight, isolated clusters, boosting F1-scores for
 hazardous tail classes from 0.461 to 0.667 on the BUT dataset and from 0.482 to
 0.616 on India--Nepal without harming head-class accuracy.
 
-\subsection{Datasets and Cross-Dataset Transfer}
+\subsubsection{Datasets and Cross-Dataset Transfer}
 
 PFRML was benchmarked across three public datasets:
 \begin{enumerate}
@@ -1712,12 +1712,6 @@ offline operation, sub-second latency, and zero per-query cost in a
 memory, well within the CPU-only smartphones we estimate 80\% of camera-phone
 users carry (RQ4). Every tested model, local or cloud, still underestimates
 hazardous air quality, which remains the primary barrier to health-critical use.
-
-\section*{Acknowledgment}
-
-We thank the PM25Vision authors for releasing the dataset. Claude Code
-(Anthropic) and the Antigravity CLI (Google) were used as the command-line
-agents in the experiment of Section~\ref{sec:frontier}.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
