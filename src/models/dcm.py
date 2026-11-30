@@ -1,7 +1,6 @@
 """Dimension Consistency Module (DCM), Light Transformer, Prototype Heads & Backbone Interface.
 
-Implements the PFRML spine (Paper 1: Wang et al., IEEE TGRS 2026)
-adapted per `docs/SPEC.md` Sec. 3.2 & 3.3:
+Implements the PFRML spine (Paper 1: Wang et al., IEEE TGRS 2026):
 - `DimensionConsistencyModule`: Projects 4 hierarchical feature maps
   `[C1, C2, C3, C4]` (strides `[4, 8, 16, 32]`) to `D=224` via `1x1` conv,
   spatially aligns them to `14x14` with static ops (`MaxPool2d(4,4)`,

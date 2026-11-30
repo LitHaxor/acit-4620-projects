@@ -23,3 +23,21 @@ docs/
 # Notebook-generated artifacts (anchored so src/features/ stays tracked)
 /features/
 *.pt
+*.pth
+*.ckpt
+*.h5
+*.log
+
+# IDE & secrets
+.vscode/
+.env
+.env.*
+
+# Agent & orchestration artifacts
+AGENT_HANDOFF.md
+GEMINI.md
+CLAUDE.md
+AGENTS.md
+.agent/
+.gemini/
+.antigravity/

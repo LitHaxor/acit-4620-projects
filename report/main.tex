@@ -31,11 +31,15 @@
 \lstset{
   basicstyle=\ttfamily\scriptsize,
   breaklines=true,
-  columns=fullflexible,
+  columns=flexible,
+  keepspaces=true,
   frame=single,
   framerule=0.3pt,
+  framesep=3pt,
   xleftmargin=2pt,
-  xrightmargin=2pt
+  xrightmargin=2pt,
+  aboveskip=4pt,
+  belowskip=4pt
 }
 
 \begin{document}
@@ -530,8 +534,7 @@ Cortex-A55 cores, and 4--8\,GB of RAM~\cite{russell2025inequality}.
 
 Dedicated Neural Processing Units (NPUs) cannot be relied upon across Android
 devices. Google deprecated the Neural Networks API in Android~15, and the NPU
-delegate in LiteRT (Google's mobile inference runtime, formerly TensorFlow
-Lite)
+delegate in LiteRT (Google's mobile inference runtime, formerly TensorFlow Lite)
 requires Android~12 (API~31) on a 64-bit build~\cite{litert2026}, whereas CPU
 execution runs almost everywhere (Fig.~\ref{fig:devices}a). GPU APIs are widely
 present, with 88.8\% of Google Play devices supporting Vulkan~1.1 and 98.2\%
@@ -586,14 +589,13 @@ concentration~\cite{epa2024aqi}, and we predict AQI directly because that is the
 scale shown to end users.
 
 Starting from PM25Vision's pre-split 8,298 raw training rows covering 8,194
-unique
-images, we dropped 18 images that overlapped with the test set and collapsed
-multi-station duplicates using the median AQI. The cleaned splits contain 8,176
-training images across 2,527 stations and 2,920 test images across 729 stations,
-with zero station overlap. The four lowest categories each contain about 1,770
-training images, whereas Very Unhealthy has 731 and Hazardous has only 355.
-Fig.~\ref{fig:dataset} plots the geographic distribution, where most test
-stations fall in the same cities as training stations except for 717 orange
+unique images, we dropped 18 images that overlapped with the test set and
+collapsed multi-station duplicates using the median AQI. The cleaned splits
+contain 8,176 training images across 2,527 stations and 2,920 test images across
+729 stations, with zero station overlap. The four lowest categories each contain
+about 1,770 training images, whereas Very Unhealthy has 731 and Hazardous has
+only 355. Fig.~\ref{fig:dataset} plots the geographic distribution, where most
+test stations fall in the same cities as training stations except for 717 orange
 points located more than 25~km from any training image. That distant subset
 skews cleaner and contains almost no Hazardous samples.
 
@@ -762,26 +764,25 @@ output (1.52\,M parameters). It trains for 30 epochs under MSE loss with AdamW
 decay, gradient clipping at 1.0, and batch size 32. It is our main image-only
 reference.
 
-Fig.~\ref{fig:convexplain} shows what one convolution in this backbone
-computes, using a real first-layer kernel of the trained Fusion R1, which
-shares the same backbone.
+Fig.~\ref{fig:convexplain} shows what one convolution in this backbone computes,
+using a real first-layer kernel of the trained Fusion R1, which shares the same
+backbone.
 
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=\textwidth]{figures/final_conv_explainer.png}
   \caption{
-    One convolution in Fusion R1's first layer, with real values. Top: the
-    hazy test photo, the first layer's output (with the feature map from the
-    filter below shown in front;
-    the yellow box marks its response to the yellow patch), deeper blocks, and
-    the final prediction (AQI 371, Hazardous). Bottom: a $7 \times 7$ patch
-    $X$ of the photo's red channel, the red-channel part of a learned
-    $3 \times 3$ kernel $H$, and the output $X * H$ with stride 2; the green
-    cell is the sum of the blue window multiplied element-wise by $H$. For
-    readability, $X$ shows raw 0--255 values; inside the network the pixels are
-    normalised first, the results of the three colour channels are added, and
-    batch normalisation and an activation follow. As in CNN libraries, $H$ is
-    applied without flipping (cross-correlation).
+    One convolution in Fusion R1's first layer, with real values. Top: the hazy
+    test photo, the first layer's output (with the feature map from the filter
+    below shown in front; the yellow box marks its response to the yellow
+    patch), deeper blocks, and the final prediction (AQI 371, Hazardous).
+    Bottom: a $7 \times 7$ patch $X$ of the photo's red channel, the red-channel
+    part of a learned $3 \times 3$ kernel $H$, and the output $X * H$ with
+    stride 2; the green cell is the sum of the blue window multiplied
+    element-wise by $H$. For readability, $X$ shows raw 0--255 values; inside
+    the network the pixels are normalised first, the results of the three colour
+    channels are added, and batch normalisation and an activation follow. As in
+    CNN libraries, $H$ is applied without flipping (cross-correlation).
   }
   \label{fig:convexplain}
 \end{figure*}
@@ -880,10 +881,10 @@ block shows real activations of the trained model.
     Fusion R1 for one hazy test photo (true and predicted AQI 371). Each block
     gives the layer's output size and shows real activations: the channels with
     the largest spatial spread, and for the DCM the mean over all 224 channels.
-    The four taps are each mapped to 224 channels by a $1 \times 1$
-    convolution, resized to $14 \times 14$, and summed; the Transformer turns
-    the 196 positions into one 224-value summary $\chi$, which the main head
-    combines with the GPS and month embedding $m$.
+    The four taps are each mapped to 224 channels by a $1 \times 1$ convolution,
+    resized to $14 \times 14$, and summed; the Transformer turns the 196
+    positions into one 224-value summary $\chi$, which the main head combines
+    with the GPS and month embedding $m$.
   }
   \label{fig:arch3d}
 \end{figure*}
@@ -1603,6 +1604,27 @@ memory, well within the CPU-only smartphones we estimate 80\% of camera-phone
 users carry (RQ4). Every tested model, local or cloud, still underestimates
 hazardous air quality, which remains the primary barrier to health-critical use.
 
+\section*{Declaration on the Use of Artificial Intelligence}
+
+In accordance with OsloMet's guidelines on the use of generative artificial
+intelligence in student work, we declare the following:
+\begin{itemize}
+  \item \textbf{Tools used:} Anthropic Claude and Google Gemini (both
+        conversational chat and coding-agent interfaces).
+  \item \textbf{Purpose and scope:} Generative AI tools were used to assist with
+        software implementation (writing and refactoring Python/PyTorch
+        training, evaluation, and plotting code) and to help summarize concepts
+        from research papers that we independently identified and selected for
+        this project. Claude and Gemini are also evaluated zero-shot as external
+        vision-language baselines in Section~\ref{sec:results}.
+  \item \textbf{Academic responsibility:} All literature selection, problem
+        formulation, experimental design, architectural choices, evaluation
+        protocols, data analysis, and scientific conclusions were decided and
+        carried out by the authors. All AI-assisted code and summaries were
+        critically verified against the primary literature and empirical test
+        results, and the authors take full responsibility for the final work.
+\end{itemize}
+
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
@@ -1610,62 +1632,77 @@ hazardous air quality, which remains the primary barrier to health-critical use.
 
 \subsection{Code and README}
 
-All code is in the repository
+All source code, configurations, unit tests, and tracked result files are in
 \url{https://github.com/LitHaxor/acit-4620-projects} (branch \texttt{main}) and
 in the code archive submitted with this report.
 
-\textbf{Language and libraries.} Python~3.12 with PyTorch~2.14.1,
-torchvision~0.29.1, scikit-learn~1.9.1, pandas~3.1.0, NumPy~2.5, Pillow~13.0,
-Matplotlib~3.11 and JupyterLab~4.6 (exact versions in
-\texttt{requirements.txt}). The frontier experiment also requires the Claude
-Code CLI (2.1.330) and the Antigravity CLI (1.5.10), each logged in with its own
-subscription.
+\textbf{Language and libraries.} Python~3.12 / 3.14 with PyTorch~2.14.1,
+torchvision~0.29.1, scikit-learn~1.9.1, SciPy~1.18.1, pandas~3.1.0, NumPy~2.5.4,
+Pillow~13.0.0, Matplotlib~3.11.2, Hugging Face Hub~2.4.0, PyArrow~26.0.1,
+PyYAML~6.0.3, tqdm~4.70.1, ipykernel~7.4.0, and pytest~9.2.0 (all pinned in
+\texttt{requirements.txt}). The frontier benchmark also uses the Claude Code CLI
+(2.1.330) and Antigravity CLI (1.5.10).
 
-\textbf{Platform.} All training and evaluation ran on an Apple M4 Pro laptop
-(24\,GB unified memory) with the PyTorch \texttt{mps} backend; the code falls
-back to CUDA or CPU automatically. Notebook~4 trains every model in about two
-hours on this machine. Notebook~5 reuses notebook~4's checkpoints and runs in
-about ten minutes, because the 800 frontier answers are stored in
-\texttt{results/frontier/predictions.jsonl} and only missing answers are
-requested again (the full frontier run took about 40 minutes).
+\textbf{Platform.} Training and evaluation ran on Apple M4 Pro and M5 Pro
+laptops (24\,GB unified memory, macOS arm64) with the PyTorch \texttt{mps}
+backend; the code falls back to \texttt{cuda} or \texttt{cpu} automatically.
+Notebook~4 trains all nine models in about two hours on this hardware.
+Notebook~5 reuses those checkpoints and the 800 saved responses in
+\url{results/frontier/predictions.jsonl} to run in about ten minutes.
 
 \textbf{Setup.}
 \begin{lstlisting}
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python scripts/data/download_dataset.py   # PM25Vision -> datasets/
-python -m pytest -q                        # unit tests
+python scripts/data/download_dataset.py
+python -m pytest -q
 \end{lstlisting}
 
-\textbf{Run order.}
+\newpage
+\noindent\textbf{Run order (Notebooks and CLI verification).}
 \begin{lstlisting}
-1.eda-image-datasets.ipynb       # audit, cleaning, EDA
-2.feature-extraction.ipynb       # haze filters, band features, Ridge
-3.example_train_test.ipynb       # HazeCNN / ResSE, grouped CV
-4.models-eval-and-result.ipynb   # all models, test scores, seeds,
-                                 # samples, verdict -> outputs/notebook4/
+1.eda-image-datasets.ipynb     # data audit & EDA
+2.feature-extraction.ipynb     # haze filters, Ridge
+3.example_train_test.ipynb     # HazeCNN & ResSE CV
+4.models-eval-and-result.ipynb # all 9 models, seeds
 5.frontier-and-mobile-deployment.ipynb
-                                 # Claude/Gemini CLI agents, Fusion heads,
-                                 # occlusion, footprint, fp16, phone data,
-                                 # every report figure -> results/, report/
-\end{lstlisting}
+                               # VLMs, heads, mobile,
+                               # all report figures
 
-\textbf{Repository layout.}
-\begin{lstlisting}
-src/data/         cleaning, grouped splits, dataset, transforms
-src/features/     18 haze statistics (PyTorch)
-src/models/       baselines, MobileNetV3, DCM/Transformer,
-                  PFRML prototypes, physics gate, fusion
-train.py          cross-validation and training CLI
-scripts/final_evaluation.py   one-shot test evaluation
-scripts/experiments/          resumable CV queues
-scripts/analysis/             reports, footprint, figures
-configs/          YAML configs for every experiment
-results/          tracked CSVs, curves, predictions,
-                  frontier answers (results/frontier/),
-                  footprint, phone-market facts
-tests/            55 unit tests
+# Fast offline table check (no dataset or GPU)
+python scripts/analysis/compare_final_models.py \
+  --results-dir results
+python scripts/analysis/build_report_numbers.py \
+  --results-dir results
 \end{lstlisting}
+Full CLI training queues (\url{train.py}, \url{scripts/experiments/}, and
+\url{scripts/final_evaluation.py}) are documented in \texttt{REPRODUCING.md}.
+
+\medskip
+\noindent\textbf{Repository layout.}
+\begin{center}
+  \scriptsize
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}ll@{}}
+    \toprule
+    Path                                  & Contents                                        \\
+    \midrule
+    \texttt{1..5 *.ipynb}                 & Analysis, training, VLM, and figure notebooks   \\
+    \texttt{src/data/}                    & Cleaning, 25\,km spatial splits, dataset loader \\
+    \texttt{src/features/}                & 18 physics haze statistics in PyTorch           \\
+    \texttt{src/models/}                  & Baselines, MDNet-T, DCM, PFRML, and fusion      \\
+    \texttt{train.py, evaluate.py}        & Cross-validation training and evaluation CLIs   \\
+    \texttt{scripts/data/}                & Hugging Face PM25Vision dataset downloader      \\
+    \texttt{scripts/experiments/}         & Resumable 5-fold CV and final eval queues       \\
+    \texttt{scripts/analysis/}            & Bootstrap CIs, epoch selection, and diagnostics \\
+    \texttt{scripts/final\_evaluation.py} & Guarded one-shot held-out test eval CLI         \\
+    \texttt{configs/}                     & YAML configs for baselines, PFRML, and fusion   \\
+    \texttt{results/}                     & Tracked CSVs, 102 curves, predictions, VLM logs \\
+    \texttt{tests/}                       & 55 pytest unit and regression tests             \\
+    \texttt{REPRODUCING.md}               & Level~1 and Level~2 CLI reproduction guide      \\
+    \bottomrule
+  \end{tabular*}
+\end{center}
 
 \subsection{Frontier prompts}
 
@@ -1673,29 +1710,40 @@ Every call starts with the shared part, followed by one condition-specific
 sentence and the shared suffix (\texttt{\{file\}}, \texttt{\{month\}},
 \texttt{\{lat\}}, \texttt{\{lon\}} are filled in per photo):
 \begin{lstlisting}
-Open the image file {file} in the current directory and look at it. It is
-a daytime street-level photo. Estimate the US EPA Air Quality Index (AQI)
-computed from PM2.5 at the time and place it was taken (0-50 Good, 51-100
-Moderate, 101-150 Unhealthy for Sensitive Groups, 151-200 Unhealthy,
-201-300 Very Unhealthy, 301-500 Hazardous).
-[photo only]  Judge only from what is visible: haze, visibility and
-  contrast of distant objects, sky colour, light scattering.
-[photo + GPS + month]  Context: the photo was taken in {month} at
-  latitude {lat}, longitude {lon}. Combine the visible evidence with what
-  you know about typical air quality at this place in this month.
-Do not search the web and do not use any tool except opening the image.
-Give a single best estimate (integer AQI), a confidence between 0 and 1,
-and a reason of at most 25 words. Answer with the JSON object only.
+Open the image file {file} in the current directory
+and look at it. It is a daytime street-level photo.
+Estimate the US EPA Air Quality Index (AQI) computed
+from PM2.5 at the time and place it was taken (0-50
+Good, 51-100 Moderate, 101-150 Unhealthy for
+Sensitive Groups, 151-200 Unhealthy, 201-300 Very
+Unhealthy, 301-500 Hazardous).
+[photo only]  Judge only from what is visible: haze,
+  visibility and contrast of distant objects, sky
+  colour, light scattering.
+[photo + GPS + month]  Context: the photo was taken
+  in {month} at latitude {lat}, longitude {lon}.
+  Combine the visible evidence with what you know
+  about typical air quality at this place in this
+  month.
+Do not search the web and do not use any tool except
+opening the image. Give a single best estimate
+(integer AQI), a confidence between 0 and 1, and a
+reason of at most 25 words. Answer with the JSON
+object only.
 \end{lstlisting}
 Command lines (JSON schema omitted):
 \begin{lstlisting}
-claude -p "$PROMPT" --model claude-opus-5-5 --tools Read
-  --allowedTools Read --strict-mcp-config --no-session-persistence
-  --settings '{"disableAllHooks":true}' --output-format json
-  --json-schema "$SCHEMA"
-agy -p "$PROMPT" --model gemini-4-argon-medium --output-format json
-  --json-schema "$SCHEMA" --print-timeout 170s
+claude -p "$PROMPT" --model claude-opus-5-5 \
+  --tools Read --allowedTools Read \
+  --strict-mcp-config --no-session-persistence \
+  --settings '{"disableAllHooks":true}' \
+  --output-format json --json-schema "$SCHEMA"
+agy -p "$PROMPT" --model gemini-4-argon-medium \
+  --output-format json --json-schema "$SCHEMA" \
+  --print-timeout 170s
 \end{lstlisting}
+
+\newpage
 
 \subsection{Core model code}
 
@@ -1711,20 +1759,64 @@ class HazeFilters(nn.Module):
         sat = (hi - lo) / (hi + 1e-6)
         sx = torch.tensor([[-1.,0,1],[-2,0,2],[-1,0,1]],
                           device=rgb.device).view(1,1,3,3)
-        edges = torch.sqrt(F.conv2d(gray, sx, padding=1)**2
-                + F.conv2d(gray, sx.transpose(2,3), padding=1)**2)
+        gx = F.conv2d(gray, sx, padding=1)
+        gy = F.conv2d(gray, sx.transpose(2,3), padding=1)
+        edges = torch.sqrt(gx**2 + gy**2)
         mu = F.avg_pool2d(gray, 7, 1, 3)
-        con = (F.avg_pool2d(gray**2, 7, 1, 3) - mu**2).clamp(min=0).sqrt()
-        return torch.cat([rgb, dark, sat, hi, edges, con], 1)
+        var = F.avg_pool2d(gray**2, 7, 1, 3) - mu**2
+        con = var.clamp(min=0).sqrt()
+        return torch.cat(
+            [rgb, dark, sat, hi, edges, con], 1)
 \end{lstlisting}
+
+25\,km spatial-cluster grouping (\texttt{src/data/splits.py}):
+\begin{lstlisting}[language=Python]
+def assign_spatial_clusters(df, thresh_km=25.0):
+    st = (df.groupby("station_id", as_index=False)
+            [["latitude", "longitude"]].median())
+    d = haversine_distance_matrix_km(
+        st[["latitude", "longitude"]].values)
+    labels = AgglomerativeClustering(
+        n_clusters=None, metric="precomputed",
+        linkage="single",
+        distance_threshold=float(thresh_km),
+    ).fit_predict(d)
+    cmap = dict(zip(st["station_id"], labels))
+    return df["station_id"].map(cmap)
+\end{lstlisting}
+
+\newpage
+\noindent Dimension Consistency Module and Light Transformer
+(\texttt{src/models/dcm.py}, simplified):
+\begin{lstlisting}[language=Python]
+class DimensionConsistencyModule(nn.Module):
+    def forward(self, feats):  # 4 taps -> [B, 224, 14, 14]
+        aligned = [self.norms[i](self.align_ops[i](
+                   self.projs[i](f)))
+                   for i, f in enumerate(feats)]
+        if self.fusion == "concat":
+            return self.concat_proj(torch.cat(aligned, 1))
+        return torch.stack(aligned, 0).sum(0)
+
+class LightTransformerEncoder(nn.Module):
+    def forward(self, fmap):   # [B,224,14,14] -> [B,224]
+        tok = fmap.flatten(2).transpose(1, 2)
+        cls = self.cls_token.expand(fmap.size(0), -1, -1)
+        x = torch.cat([cls, tok], 1) + self._build_pos_embed()
+        x = self.norm(self.encoder(x))
+        return self.pooling.forward_with_weights(x[:, 1:])
+\end{lstlisting}
+
 The Fusion R1 forward pass (\texttt{src/models/fusion.py}, simplified):
 \begin{lstlisting}[language=Python]
-feats = self.backbone(images)            # 4 MobileNetV3-S stages
-fmap = self.head.neck(feats)             # DCM: [B, 224, 14, 14]
-chi, _ = self.head.transformer(fmap)     # [B, 224]
-m = self.metadata_mlp.forward_features(meta)  # [B, 32]
-reg = self.head.reg_head(chi, extra_feat=m)   # AQI / 100
-aux = self.aux_reg_head(chi)                  # image-only head
+feats = self.backbone(images)             # 4 stages
+fmap = self.head.neck(feats)              # DCM: 224x14x14
+chi, _ = self.head.transformer(fmap)      # [B, 224]
+m = self.metadata_mlp.forward_features(z) # [B, 32]
+if metadata_off:
+    m = torch.zeros_like(m)
+reg = self.head.reg_head(chi, extra_feat=m)  # AQI / 100
+aux = self.aux_reg_head(chi)              # image-only
 \end{lstlisting}
 
 \end{document}

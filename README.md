@@ -25,8 +25,6 @@ Summary of findings:
 
 Fusion R1 achieves the lowest offline error (35.6 AQI MAE, $R^2 = 0.60$, 90% within one EPA category) and stays within 0.3 MAE across training seeds. Location metadata alone nearly matches it near seen stations (36.8) but breaks down beyond 25 km (48.6, $R^2 = -0.05$), where Fusion R1 and image-only MobileNetV3-Small hold steady. On the paired 200-photo sample, Claude Opus 5.5 (28.9 MAE) and Gemini 4 Argon (29.7 MAE) reach comparable accuracy to Fusion R1 (31.9 MAE, differences not statistically significant), so running locally is motivated by privacy, offline availability, low latency, and zero per-query cost. In fp16, Fusion R1 takes 3.85 MB on disk and under 30 MB of working memory, fitting CPU-only phones with at least 3 GB of RAM. Every tested model still underestimates hazardous air quality (AQI > 300).
 
-The full paper is in `report/final_report.tex`.
-
 ## Running the project
 
 ### Setup
@@ -54,7 +52,7 @@ Notebook 5 reuses the 800 saved responses in `results/frontier/predictions.jsonl
 
 ### Command-line scripts
 
-To verify tables and bootstrap intervals from the tracked `results/` snapshot without downloading the dataset:
+To verify the CLI experiment-queue tables and bootstrap intervals from the tracked `results/` snapshot without downloading the dataset (note: `results/final_test_results.csv` records the CLI queue snapshot, while the summary table above reports the unified 9-model evaluation from Notebook 4; the two agree within ~0.2–0.9 MAE from MPS non-determinism):
 
 ```bash
 python scripts/analysis/compare_final_models.py --results-dir results
@@ -71,6 +69,14 @@ src/                  Data cleaning, grouped splits, haze features, model archit
 configs/              YAML configs for CV and final runs
 scripts/              Dataset download, experiment queues, one-shot test eval, analysis
 results/              Tracked CSVs, learning curves, frontier logs, footprint tables
-report/               LaTeX source (final_report.tex), bibliography, and figures
 tests/                Unit and regression tests
+REPRODUCING.md        Level 1 (offline) and Level 2 (from-scratch CLI) reproduction guide
 ```
+
+## Declaration on the use of artificial intelligence (OsloMet policy)
+
+In accordance with OsloMet's guidelines on the use of generative artificial intelligence in student work, we declare the following:
+
+- **Tools used:** Anthropic Claude and Google Gemini (both conversational chat and coding-agent interfaces).
+- **Purpose and scope:** Generative AI tools were used to assist with software implementation (writing and refactoring Python/PyTorch training, evaluation, and plotting code) and to help summarize concepts from research papers that we independently identified and selected for this project. Claude and Gemini are also evaluated zero-shot as external vision-language baselines in Notebook 5.
+- **Academic responsibility:** All literature selection, problem formulation, experimental design, architectural choices, evaluation protocols, data analysis, and scientific conclusions were decided and carried out by the authors. All AI-assisted code and summaries were critically verified against the primary literature and empirical test results, and the authors take full responsibility for the final work.
