@@ -7,7 +7,6 @@
 \usepackage{fontspec}
 \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular,
   BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
-% IEEEtran asks for the Times family "ptm" in a few places; map it onto TeX Gyre Termes under XeTeX
 \edef\termesfamily{\rmdefault}
 \DeclareFontFamily{TU}{ptm}{}
 \edef\declaretermes#1#2#3{\noexpand\DeclareFontShape{TU}{ptm}{#1}{#2}{<->ssub*\termesfamily/#3/#2}{}}
@@ -39,55 +38,6 @@
   xrightmargin=2pt
 }
 
-% =====================================================================
-% [PEER REVIEW - OVERALL STUDENT FEEDBACK & PROJECT UNDERSTANDING]
-% Hey guys! I read through your entire report as a classmate from Computational
-% Intelligence. First off, awesome project — here is what I understood your
-% project is doing based on the report:
-%   1. Goal: Estimate air quality (US EPA AQI from PM2.5) offline on a normal
-%      smartphone from a single street-level photo, plus GPS and capture month.
-%   2. Dataset & Split: You cleaned the global PM25Vision dataset (8,176 train /
-%      2,920 test photos) and grouped splits by monitoring station / 25 km radius
-%      so models cannot cheat by memorising the same street camera.
-%   3. Models (9 families): You tested simple baselines (Median, Ridge on 18 & 54
-%      handcrafted haze filters, Metadata-only MLP), two small custom CNNs with
-%      built-in haze filter channels (HazeCNN, ResSE), an ImageNet-pretrained
-%      MobileNetV3-Small, an adapted PFRML model (DCM + Transformer + prototypes
-%      + physics gate), and your proposed Fusion R1 (MobileNetV3-S + DCM +
-%      Transformer + GPS/month metadata + an image-only auxiliary head).
-%   4. Key Findings:
-%      - Handcrafted haze filters alone fail (R^2 = 0.04-0.18) because overcast
-%        skies look like pollution to simple filters.
-%      - Metadata MLP gets great MAE near training cities (36.8) by memorising
-%        regional/seasonal pollution, but collapses in unseen regions >25 km away
-%        (MAE 48.6, R^2 = -0.05).
-%      - Fusion R1 gets the best overall error (35.6 MAE) and stays strong >25 km
-%        (39.3 MAE). Even cooler: >100 km away, switching to Fusion R1's built-in
-%        image-only auxiliary head avoids bad location priors at zero extra size!
-%      - You compared against zero-shot cloud VLMs (Claude Opus 5.5 & Gemini 4
-%        Argon via CLI agents) on 200 photos. They get similar accuracy (~29-33
-%        MAE) but take 7-16 seconds, need internet, cost money, and leak privacy,
-%        while Fusion R1 is 3.85 MB (fp16) and runs in ~11.5 ms offline.
-%
-% HIGH-LEVEL THINGS TO FIX BEFORE SUBMITTING:
-%   1. BROKEN LATEX REFERENCE: You commented out the old "Background and Related
-%      Work" section (lines ~579-698), which contained \label{eq:scatter}.
-%      Because of that, Eq.~\eqref{eq:scatter} in Sections IV, V, and VIII will
-%      render as "(??)"! Move eq:scatter into Section II-A or V-C.
-%   2. HUGE WRITING STYLE CLASH: Sections I and IV-XI are written in very tight,
-%      polished British-English academic prose ("generalise", "colour",
-%      "normalisation"). In contrast, Sections II and III have casual student
-%      intro paragraphs with typos ("Lets starts with the basic of all",
-%      "hilighiting") followed by copy-pasted AI bullet summaries written in
-%      American English ("generalized", "color", "normalization").
-%   3. UK vs. US SPELLING: Pick one standard (preferably British English since
-%      most of your paper uses it) and do a find-and-replace across Sections II
-%      and III.
-%   4. APPENDIX TYPO: Line ~1729 says `tectonic final_report.tex`, but this file
-%      is named `main.tex`.
-%
-% Look for `% [PEER REVIEW ...]` comments below for specific line-by-line fixes!
-% =====================================================================
 \begin{document}
 
 \title{
@@ -113,11 +63,6 @@
 \maketitle
 
 \begin{abstract}
-  % [PEER REVIEW - GRAMMAR/SPELLING]: Hyphenate "Ground-level" as a compound adjective before a noun (to match "street-level" a few lines below).
-  % [PEER REVIEW - COMPLEX WORDS / SIMPLIFY (Abstract)]: A few phrases in the abstract are quite dense for a fellow CI student:
-  %   - "under a spatially grouped evaluation protocol" -> Simpler: "using a location-grouped train/test split (so nearby cameras never appear in both sets)"
-  %   - "image metadata fusion network" -> Hyphenate as "image-metadata fusion network" (like you do in the Introduction).
-  %   - "benchmark two frontier vision-language models ... zero-shot on a paired subset" -> Simpler: "test two large cloud vision-language models (Claude Opus 5.5 and Gemini 4) without fine-tuning (zero-shot) on the same 200-photo subset".
   Ground-level \pmtwofive{} monitoring stations remain scarce in many parts of
   the world, leaving most people without local air-quality readings. In this
   project, we examine whether a compact neural network running completely
@@ -144,9 +89,7 @@
   fusion, edge AI, vision-language models, smartphone camera
 \end{IEEEkeywords}
 
-% =====================================================================
 \section{Introduction}
-% =====================================================================
 
 Ambient fine particulate matter (\pmtwofive) causes millions of premature deaths
 each year, concentrated largely in low- and middle-income
@@ -255,42 +198,15 @@ a model for deployment, and Sections~\ref{sec:discussion}
 and~\ref{sec:conclusion} discuss limitations and conclude. Code and reproduction
 instructions appear in the Appendix.
 
-% =====================================================================
-% [PEER REVIEW - STYLE MISMATCH & AI-WRITING ALERT (Section II)]
-% Right here at Section II, the writing style changes dramatically from Section I!
-% Notice how each subsection starts with a very casual, student-written paragraph
-% containing grammar/spelling mistakes, and then immediately switches to sleek,
-% AI-generated bullet points with flashy magazine-style headers ("Multispectral
-% Eyes in the Sky", "The Reality Check").
-% Also:
-%   1. Citations in Section II & III use APA-style "Author et al. (2024)~\cite{...}"
-%      with a missing space before \cite, whereas IEEE style only uses the
-%      bracket number, e.g., "Author et al.~~\cite{...}".
-%   2. Section II & III use American English ("color", "generalized", "modeling"
-%      mixed with "modelling"), while the rest of the report uses British English.
-% =====================================================================
 \section{Brief Literature Review}\label{sec:litreview}
 
-% [PEER REVIEW - GRAMMAR, SPELLING & STYLE]:
-%   - "In the recent years" -> "In recent years,"
-%   - "a explosion" -> "an explosion"
-%   - "cheaper alternative, by using smartphones, traffic cameras and drones which replaces expensive government grade" -> Remove comma before "by"; "which replaces" -> "to replace" (or "which replace"); "government grade" -> "government-grade".
-%   - "In this section we will see the different approaches the research takes on this domain." -> Too casual compared to Section I, and "on this domain" should be "in this domain".
-%   - Suggested rewrite matching Section I's tone:
-%     "In recent years, image-based AQI and \pmtwofive{} estimation has grown rapidly. Using smartphones, traffic cameras, and drones offers a low-cost alternative to complement expensive, sparsely deployed government-grade monitoring stations. This section reviews the main approaches explored in recent literature."
 In recent years, image-based AQI and \pmtwofive{} estimation has grown rapidly.
 Using smartphones, traffic cameras, and drones offers a low-cost alternative to
 complement expensive, sparsely deployed government-grade monitoring stations.
 This section reviews the main approaches explored in recent literature.
 
-% [PEER REVIEW - CAPITALIZATION]: Capitalize "Light" (\subsection{Physics of Light}) to match the Title Case used in subsections II-B, II-C, and II-D.
 \subsection{Physics of Light}
 
-% [PEER REVIEW - SPELLING & GRAMMAR]:
-%   - "Lets starts with the basic of all," -> Typo ("Lets starts") and very conversational! Change to "We begin with the physical principles of how light interacts with the atmosphere."
-%   - "how light interact with the atmosphere The foundation" -> "interact" should be "interacts", and there is a MISSING PERIOD after "atmosphere"!
-%   - "The foundation of how the light gets absorbed and scattered are governed by Beer-Lambert law" -> Subject is singular ("The foundation ... is governed by the Beer-Lambert law"), or simpler: "Light absorption and scattering in the atmosphere are governed by the Beer-Lambert law and Koschmieder's visibility model."
-%   - Note: Since you commented out the old Section "Background and Related Work" (line ~585), consider putting Equation (1) (\label{eq:scatter}) right here so that later references to Eq.~\eqref{eq:scatter} work and classmates can see Koschmieder's scattering equation!
 We begin with the basic of all, the physics of how light interacts with the
 atmosphere. Light absorption and scattering in the atmosphere are governed by
 the Beer-Lambert law and Koschmieder's visibility model. Airborne aerosols/smog
@@ -299,13 +215,6 @@ saturation and blurring distant objects. Early research built systems around
 handcrafted optical descriptors and Image Quality Assessment metrics.
 
 \begin{itemize}
-  % [PEER REVIEW - SPELLING, CITATIONS & COMPLEX JARGON]:
-  %   1. Hyphenation consistency: Use "Handcrafted Features" (one word, matching line 164 & 185) and "Physics-Informed ML".
-  %   2. Missing space before \cite on all three bullets: "(2024)~\cite{...}" renders without a space. Better yet, remove "(2024)" and use IEEE format: "Marzagui et al.~~\cite{...}".
-  %   3. Grammar (comma splice on bullet 3): "...pushed optical modelling further, by applying a Pyramid Fusion dehazing algorithm to create a synthetic reference image, they computed..." -> Change the comma after "further" to a period or colon: "...pushed optical modelling further: by applying...".
-  %   4. [TOO COMPLEX / SIMPLIFY]: As a CI student, terms like "Dark Channel Prior (DCP), transmission matrices", "atmospheric extinction coefficient", and "synthetic reference image ... across distant Regions of Interest (RoIs) at known optical depths" are thrown in without explanation.
-  %      Simpler version for bullet 1: "...measured how much haze washes out dark shadows (Dark Channel Prior), reduces image sharpness, and alters natural colour statistics."
-  %      Simpler version for bullet 3: "...used a dehazing algorithm to generate an artificial 'clean-air' version of each photo, then measured how much the real photo differed from the clean version at known distances..."
   \item \textbf{Hand Crafted Features:} As systematically reviewed by Marzagui
         et al. (2024)~\cite{marzaguiReviewImageQuality2024}, early algorithms
         tracked degradation using the Dark Channel Prior (DCP), transmission
@@ -330,11 +239,6 @@ humidity from industrial smog.
 
 \subsection{Deep Learning and Mobile Efficiency}
 
-% [PEER REVIEW - GRAMMAR & STYLE]:
-%   - "As the Deep Learning model got more effective" -> Don't capitalize "deep learning"; use plural "models became more effective".
-%   - "identifying the visual clues from the raw pixels using CNN this replaced" -> "identifying visual cues from raw pixels using CNNs, they replaced..."
-%   - "hand crafted" -> "handcrafted" (one word).
-%   - "deployed in mobiles" -> "deployed on mobile devices" ("in mobiles" is too informal).
 As the Deep Learning model got more effective in identifying the visual clues
 from the raw pixels using CNN this replaced the need for hand crafted features.
 Also, at the same time there was a push for lightweight models that can be
@@ -349,10 +253,6 @@ deployed in mobiles.
         Conv2D CNN against an HOG-LSTM architecture on 12,240 images across
         India and Nepal, proving the CNN significantly outperformed temporal
         feature extractors (96.49\% vs. 85.87\% accuracy).
-  % [PEER REVIEW - TOO AI-WRITTEN & TYPOS]:
-  %   - "requires lean neural footprints" -> Feels very AI-generated! Simpler: "requires compact models with low memory and compute usage."
-  %   - "Kumaar.B and Deepak (2025)~\cite{...}" -> Fix punctuation/spacing to "Kumaar and Deepak~~\cite{...}".
-  %   - Note: In the previous bullet, "an HOG-LSTM" -> should be "a HOG-LSTM" (unless you pronounce H-O-G letter by letter, and briefly note that HOG-LSTM combines histogram-of-oriented-gradients texture features with a recurrent network).
   \item \textbf{Lightweight Architectures:} Moving algorithms to mobile and
         Internet of Things (IoT) hardware requires lean neural footprints.
         Kumaar.B and Deepak (2025)~\cite{kumaar.bImageBasedAir2025} found that
@@ -365,9 +265,6 @@ deployed in mobiles.
         (2024)~\cite{zhangAirQualityLevel2024} enhanced ResNet18 with Inverted
         Bottleneck blocks and ParNet channel attention, cutting parameter size
         by 21.68\% while boosting accuracy to 90.65\%.
-  % [PEER REVIEW - TOO COMPLEX / AI JARGON]:
-  %   - "Generative Communication" and "generating synthetic counterfactual sky scenes" sound very AI-summarised.
-  %   - Simpler version: "\textbf{Visualising Pollution with Generative AI:} Vahdatpour et al.~~\cite{...} combined a CNN classifier with vision-language (BLIP-2) and image-diffusion models to predict EPA categories and generate realistic 'what-if' images showing how the same sky would look under cleaner or dirtier air."
   \item \textbf{Generative Communication:} Vahdatpour et al.
         (2025)~\cite{vahdatpourForecastingVisualizingAir2025} paired custom CNN
         classifiers with vision-language models (BLIP-2) and diffusion
@@ -377,10 +274,6 @@ deployed in mobiles.
 
 \subsection{Physics Guided Hybrids and Sensor Fusion}
 
-% [PEER REVIEW - GRAMMAR & COMPLEX WORDS]:
-%   - "black boxes that memorises physical features on the images" -> Grammar error ("boxes" is plural, so "memorise", not "memorises") and "on the images" -> "in the images" (or better: "memorise background landmarks rather than atmospheric haze").
-%   - "To address this, new generation of models emerged, fused physics and environmental telemetry to the deep backbones." -> Missing article "a new generation", broken verb structure ("emerged, fused"), and "environmental telemetry" is unnecessarily fancy jargon for sensor/weather data.
-%   - Simpler fix: "Pure end-to-end vision models act as black boxes that often memorise background objects instead of learning haze cues. To address this, recent work combines physics-based image features or weather sensor data with deep neural networks."
 The end-to-end vision models are black boxes that memorises physical features on
 the images instead of using haze features. To address this, new generation of
 models emerged, fused physics and environmental telemetry to the deep backbones.
@@ -405,10 +298,6 @@ models emerged, fused physics and environmental telemetry to the deep backbones.
         smartphone images (especially High Dynamic Range) with weather variables
         (temperature, humidity, wind) in an EfficientNet-BiLSTM improved
         estimation by over 20\%.
-  % [PEER REVIEW - FEELS TOO AI-WRITTEN & COMPLEX]:
-  %   1. "\textbf{Multispectral Eyes in the Sky:}" -> This title screams ChatGPT! Change it to "\textbf{Multispectral Drone Imagery:}".
-  %   2. Also in the bullet above ("Multimodal Sensor Integration"): "concurrent ground-level chemical sensor telemetry" -> Simpler: "live readings from nearby chemical air sensors". And as you smartly point out later in Section V-D, giving a model PM10 sensor readings lets it ignore the photo completely! It would be great to mention that caveat right here so a reader isn't tricked by their "R^2 of 0.9981".
-  %   3. "using Mie scattering physics across non-visible spectra" -> Simpler: "using infrared wavelengths beyond normal RGB vision to tell smoke/soot apart from harmless water vapour (humidity)".
   \item \textbf{Multispectral Eyes in the Sky:} Recognizing that 3-channel RGB
         cannot separate water vapor from soot, Lee and Moses Manova
         (2025)~\cite{leeEnhancingPM25Detection2025} deployed a drone with a
@@ -420,17 +309,6 @@ models emerged, fused physics and environmental telemetry to the deep backbones.
 
 \subsection{Spatial Generalization and Domain Adaptation}
 
-% [PEER REVIEW - GRAMMAR & SPELLING]:
-%   - "All the research so far are fairly localised to a city or a county." -> "Research" is uncountable singular ("Most research so far is localised to a single city or country" — also check if "county" was a typo for "country"!).
-%   - "memorize" (US) right next to "localised" (UK) in the same paragraph!
-%   - "This was one of the question we want to tackle, will the model perform better on unseen cities if the have been trained on a dataset of street level images from all over the world." ->
-%     Multiple errors:
-%       * "one of the question" -> "one of the questions"
-%       * "we want" -> "we wanted" (or "This is one of the questions we tackle:")
-%       * Comma splice after "tackle" -> use a colon `:`
-%       * "if the have been" -> typo for "if it has been" (or "if they have been")
-%       * "street level" -> "street-level"
-%       * Missing question mark `?` at the end of the question!
 All the research so far are fairly localised to a city or a county. When
 evaluated on unseen cities or parks, standard models frequently fail because
 they memorize city-specific architecture rather than atmospheric haze. This was
@@ -439,12 +317,6 @@ cities if the have been trained on a dataset of street level images from all
 over the world.
 
 \begin{itemize}
-  % [PEER REVIEW - FEELS TOO AI-WRITTEN]:
-  %   - "\textbf{The Reality Check:}" -> Very ChatGPT blog-post style header! Change to "\textbf{Drop in Accuracy at Unseen Sites:}".
-  %   - In the bullets below:
-  %     * "via temporal median filtering, their contrastive model stripped out permanent buildings and focused on haze differentials" -> Simpler: "by averaging camera frames over time to subtract fixed buildings and focus only on changes in haze".
-  %     * "skewed, long-tailed pollution distributions" -> Simpler: "imbalanced datasets where clean-air days far outnumber rare, severely polluted days".
-  %     * "Maximum Mean Discrepancy (MMD) domain adaptation to align feature distributions" -> Simpler: "a domain-adaptation loss (Maximum Mean Discrepancy, MMD) that forces image features from different cities to follow a similar distribution".
   \item \textbf{The Reality Check:} In Accra, Ghana, Nathvani et al.
         (2023)~\cite{nathvaniHereNowEvaluating2023} analysed 1.6 million
         street-level images with ResNeXt-101 and Gradient Boosting models. While
@@ -474,38 +346,6 @@ over the world.
         datasets.
 \end{itemize}
 
-% =====================================================================
-% [PEER REVIEW - SECTION III OVERALL FEEDBACK (SPELLING, LATEX, AI TONE & STRUCTURE)]
-% 1. SPELLING & LATEX QUOTES IN THIS INTRO PARAGRAPH:
-%    - "hilighiting" -> Spelling mistake! Should be "highlighting".
-%    - "deep dive on" -> Informal; use "examine in detail" or "take a deep dive into".
-%    - "''A Lightweight..." and "''Prototype..." -> In LaTeX, `''` makes CLOSING
-%      quotes! For opening quotes, you must use two backticks `` `` ``.
-%      (Same bug on lines ~327 and ~452).
-%    - The second sentence ("''A Lightweight...'' by Wang et al. (2024) and
-%      ''Prototype...'' by Wang et al (2026).") is a sentence fragment with no
-%      main verb! Connect it to the first sentence with a colon, and add a
-%      period after "et al.".
-% 2. SUBSECTION HIERARCHY BUG:
-%    - You used \subsection for the paper title (III-A), and then ALSO used
-%      \subsection for Point 1 (III-B), Main Point 2 (III-C), and Point 3 (III-D)!
-%      Use \subsubsection for Points 1, 2, and 3 so they nest under each paper!
-%    - Also make the headings consistent: you wrote "Point 1:", "Main Point 2:",
-%      "Point 3:" for Paper 1, and "Point 1:", "Point 2:", "Point 3:" for Paper 2.
-% 3. FEELS VERY AI-WRITTEN:
-%    - Apart from this short intro paragraph and lines 318-325, almost all of
-%      Section III reads like a direct LLM summary (heavy bolding of random
-%      phrases, fancy verbs like "harmonized", "slashed", "delineating", and
-%      textbook-like explanations).
-% 4. STUDENT CONFUSION (HOW DO THESE CONNECT TO YOUR WORK?):
-%    - You review MDNet in full detail here, and you also repeat the WHO 90%
-%      pollution intro for a 2nd and 3rd time (lines ~313 and ~432). Why didn't
-%      you test MDNet in Section VI, or did its finding that "both sky and
-%      buildings matter" inspire your whole-image resize and occlusion analysis?
-%      Adding 2 sentences at the end of III-D and III-H explaining *what you
-%      borrowed or changed* for your own models will connect Section III to the
-%      rest of your report!
-% =====================================================================
 \section{Extended Literature Review}\label{sec:extlit}
 
 In this section we will deep dive on the two papers that we took inspiration
@@ -530,13 +370,6 @@ across both urban and rural landscapes. In response, researchers have made an
 attempt to create low-cost, real-time air quality monitoring networks by
 leveraging smartphones and Internet of Things (IoT) devices.
 
-% [PEER REVIEW - GRAMMAR, REPETITION & LATEX FORMATTING]:
-%   - The paragraph above ("Clean air is fundamental to human health...") repeats the exact same background already stated in Section I and Section II. Consider cutting it down to 1 sentence so the reader doesn't read the same intro three times.
-%   - "In response, researchers have made an attempt to create" (line 318) -> Wordy; change to "Researchers have therefore explored...".
-%   - "transformers and deep convolutional network demands" -> Plural: "transformers and deep convolutional networks demand" (and remove the comma before "and billions").
-%   - "as it requires vast memories and power constraints" -> Grammar error: a model doesn't "require power constraints"! Change to: "due to strict memory and power limits on mobile hardware."
-%   - "In ''A Lightweight..." -> Fix opening quote to `` ``A Lightweight... ``.
-%   - "\textbf{MDNet}—a compact" -> Uses a raw Unicode em-dash `—` whereas line 454 uses LaTeX `---` and line 52 uses `--`. Use `---` consistently.
 However, transformers and deep convolutional network demands tens of millions of
 parameters, and billions of floating-point operations (FLOPs). Therefore, it is
 extremely difficult to bring high-accuracy computer vision models to mobile
@@ -548,13 +381,6 @@ tackle this challenge by developing \textbf{MDNet}—a compact convolutional
 neural network that replaces heavy standard convolutions with an efficient
 multiscale dilated kernel design.
 
-% [PEER REVIEW - STRUCTURE & AI-WRITING / COMPLEXITY (MDNet Point 1)]:
-%   1. Change \subsection to \subsubsection so it sits under the MDNet paper!
-%   2. [FEELS TOO AI-WRITTEN]: Phrases like "While effective at delineating sharp object boundaries, compact filters struggle to capture diffuse, sky-wide optical degradation" and "primary discriminative signals reside in global, high-level context" sound very LLM-generated.
-%      Simpler student-friendly version: "Small 3x3 or 7x7 filters are good at finding sharp object edges, but haze is spread across the whole sky and background. Capturing that wide area normally requires stacking many layers."
-%   3. [TOO COMPLEX / TECHNICAL INACCURACY in lines 357-363]:
-%      - "offering smooth differentiability at zero that accelerates convergence toward the natural gradient" -> As a CI student, "natural gradient" has a specific mathematical meaning (Amari's Fisher information natural gradient) that GELU does NOT compute! What you mean is simply: "GELU gives a smooth curve around zero instead of a sharp corner like ReLU, which helps gradients flow smoothly during backpropagation."
-%      - "to eliminate batch confusion" -> "Batch confusion" is odd phrasing; simpler: "Layer Normalization normalizes each image individually rather than across a mini-batch, making training stable even with small batch sizes."
 \subsection{
   Point 1: Re-engineering Receptive Fields via Multiscale Dilated Convolutions
 }
@@ -587,9 +413,6 @@ Normalization} to eliminate batch confusion and adopts \textbf{label smoothing
 cross-entropy loss} ($\varepsilon$) to prevent overconfident overfitting on
 ambiguous boundary categories.
 
-% [PEER REVIEW - HEADING CONSISTENCY & AI TONE (MDNet Point 2)]:
-%   - Change "Main Point 2:" to "Point 2:" (to match Point 1 and Point 3) and use \subsubsection.
-%   - [FEELS TOO AI-WRITTEN]: Notice how lines 375-386 bold random numbers and model names ("\textbf{86.7\%}", "\textbf{88.5\%}", "\textbf{94.2\%}", "\textbf{4.9 million parameters and 0.7 GFLOPs}") and use dramatic marketing verbs like "slashed parameters" and "established a superior trade-off". In IEEE papers (and in your own Results section later!), numbers are never bolded inside prose paragraphs. Remove the \textbf{} around the percentages/numbers and use neutral verbs like "reduced parameters by 86.7\%".
 \subsection{
   Main Point 2: Benchmark Performance on GAOs-2 and Real-World Robustness
 }
@@ -622,12 +445,6 @@ tolerate high-frequency noise. While spatial masking caused larger drops by
 obscuring natural illumination, models retrained with data augmentation
 exhibited stable generalization across complex urban scenes.
 
-% [PEER REVIEW - TOO COMPLEX / THESAURUS OVERLOAD (MDNet Point 3)]:
-%   - Use \subsubsection.
-%   - Look at lines 405-408: "Buildings provide indispensable photometric references: contrast attenuation, edge softening on architectural contours, and natural light reflections off facades deliver vital extinction cues that reinforce sky haze observations."
-%     That sentence has 6 fancy report words in a single line!
-%     Simpler version: "Buildings act as helpful distance markers: as pollution rises, distant building edges become blurry and lose contrast, giving the network much clearer haze clues than an empty sky alone."
-%   - Note: This point actually matches your own occlusion experiment in Section VIII-F (where your models focus 49% on the middle horizon/buildings and only 9.5% on the open sky)! Mentioning that connection in one sentence here would be awesome.
 \subsection{
   Point 3: Dual-Domain Visual Semantics and Practical Edge Constraints
 }
@@ -663,11 +480,6 @@ However, the authors noted three primary limitations:
   Image-Based \pmtwofive{} Concentration Monitoring
 }
 
-% [PEER REVIEW - REPETITION & WEIRD WORD CHOICE ("revolving")]:
-%   1. Lines 432-445 repeat the general intro to PM2.5 and expensive monitoring stations for the THIRD time in the report. You can jump straight into what problem PFRML solves (background diversity + long-tailed pollution data)!
-%   2. "Standard electronic monitoring techniques produce revolving \pmtwofive{} concentrations" -> WHAT does "revolving PM2.5 concentrations" mean?! This looks like an AI synonym-replacement glitch for "reliable", "accurate", or "continuous". Definitely change "revolving" to "accurate" or "reliable"!
-%   3. Line 451: "majority-class gradient bias" -> Simpler explanation for classmates: "because clean and moderate days dominate the training set, gradient updates are dominated by common days and the model fails to learn rare hazardous pollution spikes."
-%   4. Line 452: Fix opening quotes `''A Prototype...` -> `` ``A Prototype... ``.
 Air pollution has grown to be a significant public health concern as population
 and industrial activity increase globally. Because of its microscopic size, fine
 particulate matter \pmtwofive{} can absorb harmful substances and penetrate
@@ -694,12 +506,6 @@ co-authors resolve this dilemma with \textbf{PFRML}---a prototype-guided
 multitask framework uniting a hybrid CNN-Transformer backbone with joint
 classification-regression optimization.
 
-% [PEER REVIEW - AI TONE & CONNECTION TO YOUR PROJECT (PFRML Point 1)]:
-%   - Use \subsubsection.
-%   - [FEELS TOO AI-WRITTEN]:
-%     * "Wang et al. harmonized these architectures into a shared \textbf{CNN-Transformer ensemble backbone}" -> Change "harmonized" to "combined".
-%     * "enables the network to emulate the human visual system by dynamically weighting visibility-degraded regions" -> Change "emulate the human visual system by dynamically weighting" to "Compare hazy and clear regions across the whole scene".
-%   - [STUDENT CONFUSION / CLARITY]: Here you state that PFRML uses a ResNet50 backbone (and that ResNet50 + ViT beat MobileNetV3). Later in Section VI-D (line 958), *your* implementation of PFRML swaps ResNet50 for MobileNetV3-Small so it fits on a phone. Add a quick note here (or at the end of PFRML) alerting the reader to that adaptation!
 \subsection{
   Point 1: The CNN-Transformer Ensemble Backbone with Dimension Consistency
 }
@@ -738,13 +544,6 @@ outperformed standalone CNNs (ConvNeXt, MobileNetV3) and standalone Transformers
 (Swin Transformer, pure ViT) across all benchmarks, proving the value of
 combining local spatial detail with global context.
 
-% [PEER REVIEW - AI TONE & IMPORTANT DISCREPANCY WITH SECTION VI-D (PFRML Point 2)]:
-%   - Use \subsubsection.
-%   - [FEELS TOO AI-WRITTEN]: "The algorithmic foundation of PFRML is its \textbf{multitask learning paradigm}, in which a coarse-grained classification branch actively regularizes and refines a continuous regression branch." -> Simpler: "PFRML uses multitask learning, training a 6-class AQI classifier alongside the continuous PM2.5 regressor so the classifier guides the shared features."
-%   - [STUDENT CONFUSION]: Look closely at how you describe prototypes here vs. Section VI-D (lines 963-966):
-%     * Here (lines 506-512): K-means clustering (K=6) + Euclidean distance.
-%     * Section VI-D (lines 963-966): Unit-hypersphere prototypes updated by Exponential Moving Average (EMA) + cosine similarity!
-%     * Even more interesting: here you report that prototypes helped tail classes in Wang et al.'s paper, whereas in your own Results (Section VIII-A, line 1142 & Fig. 6), adding prototypes *hurt* regression (making predictions snap into horizontal stripes) and led you to drop prototypes in Fusion R1! Mentioning this contrast makes you look like super critical researchers rather than just pasting a summary.
 \subsection{Point 2: Prototype Feature Representation and Multitask Synergy}
 
 The algorithmic foundation of PFRML is its \textbf{multitask learning paradigm},
@@ -780,13 +579,6 @@ constraints, tail samples form tight, isolated clusters, boosting F1-scores for
 hazardous tail classes from 0.461 to 0.667 on the BUT dataset and from 0.482 to
 0.616 on India--Nepal without harming head-class accuracy.
 
-% [PEER REVIEW - COMPLEX WORDS / SIMPLIFY (PFRML Point 3)]:
-%   - Use \subsubsection.
-%   - A few dense terms in this subsection could be simplified for fellow students:
-%     * "On intradataset tests" -> "When tested on the same dataset it was trained on (within-dataset evaluation)"
-%     * "dropped monotonically" -> "dropped steadily across every pollution tier"
-%     * "Maximum Mean Discrepancy (MMD) regularization---combining batch-level MMD to stabilize mini-batches with city-level MMD to align cross-city feature representations" -> Simpler: "Maximum Mean Discrepancy (MMD) regularization, which penalizes differences between the average feature distributions of different cities so the model learns city-independent haze features."
-%     * "explicit atmospheric radiative transfer equations" -> Simpler: "physics equations that model how light travels through polluted air".
 \subsection{
   Point 3: Cross-Dataset Validation, Physical Optical Grounding, and Domain
   Adaptation
@@ -834,155 +626,8 @@ $73.214~\mu\text{g/m}^3$; on NTU, PLCC rose from 0.318 to 0.395. The authors
 concluded by highlighting the integration of explicit atmospheric radiative
 transfer equations as the next frontier for domain-invariant estimation.
 
-% % =====================================================================
-% \section{Background and Related Work}\label{sec:related}
-% % =====================================================================
-
-% =====================================================================
-% [PEER REVIEW - CRITICAL LATEX BUG & EDITORIAL NOTE ON COMMENTED SECTION]
-% Heads up! Because you commented out lines 579-698, `\label{eq:scatter}` below
-% is commented out! However, you still reference `Eq.~\eqref{eq:scatter}` on:
-%   - Line ~724 (Section IV-B)
-%   - Line ~841 (Section V-C)
-%   - Line ~1529 (Section VIII-F)
-% All three will show up as `(??)` in your compiled PDF!
-% Fix: Uncomment lines 583-595 and move them into Section II-A ("Physics of
-% light") or the start of Section V-C ("Handcrafted haze filters").
-% Also, as a student reviewer: this commented-out section (lines 615-677) has an
-% AMAZING, hard-hitting analysis of how 14 out of 17 recent papers suffer from
-% same-camera data leakage! That is way stronger and more relevant to your RQ2
-% than some of the generic summaries in Section II. If page limits allow, I
-% strongly recommend bringing back your data-leakage critique from lines 615-644!
-% =====================================================================
-% \subsection{Atmospheric scattering and haze cues}
-% Image-based \pmtwofive{} estimation builds on the standard atmospheric
-% scattering model from image dehazing ~\cite{he2011darkchannel}. For a pixel $x$,
-% \begin{equation}
-%   I(x) = J(x)\,t(x) + A\,\bigl(1 - t(x)\bigr), \qquad t(x) = e^{-\beta\, d(x)},
-%   \label{eq:scatter}
-% \end{equation}
-% where $J$ is the haze-free scene radiance, $A$ is the atmospheric light, $d$ is
-% the distance to the object, and $t$ is the transmission. Higher particle
-% concentrations increase the extinction coefficient $\beta$, causing distant
-% objects to fade towards the colour of the sky. Contrast, colour saturation, and
-% the dark channel therefore correlate with $\beta$. In practice, fog, heavy
-% overcast skies, backlighting, and camera tone-mapping produce similar visual
-% effects, while close-up scenes with small $d$ display almost no visible haze.
-
-% \subsection{Image-based \pmtwofive{} and AQI estimation}
-% Recent IEEE papers in this area fall into three groups. Handcrafted pipelines
-% compute haze descriptors (dark channel, contrast, entropy, Gabor moments) and
-% pass them to classical regressors or classifiers
-% ~\cite{marzaguiReviewImageQuality2024,yadavRoadsideTreeImageBased2025,razimiIntegratingDeepLearning2024a};
-% they are lightweight and easy to inspect, though sensitive to scene changes.
-% Deep CNN approaches fine-tune ImageNet backbones directly on outdoor images
-% ~\cite{kumaar.bImageBasedAir2025,vermaImagebasedAirPollution2025,kaushalEvaluationDeepLearning2024,zhangAirQualityLevel2024,mohanDeepLearningBasedPM252025,chakrabortyCanImageTell2024},
-% frequently reporting classification accuracies above 90\%. Multimodal and
-% multitask networks combine visual features with metadata or external sensor
-% measurements
-% ~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026,dohaDeepMultiTaskLearning2026,hanSmartCamAirDetectContrastiveApproach2025,leeEnhancingPM25Detection2025}.
-% Two IEEE Transactions papers directly inform our architecture choices. MDNet
-% uses multiscale dilated convolutions to cut parameter count by 87\% for mobile
-% use ~\cite{wangLightweightAirQuality2024}, while PFRML pairs a regression head
-% with class prototypes on the unit hypersphere under a multitask loss
-% ~\cite{wangPrototypeFeatureRepresentationGuided2026}.
-
-% A recurring weakness across this literature is data leakage. Out of seventeen
-% recent papers we reviewed, fourteen split their datasets by individual image
-% instead of by camera or site, allowing consecutive frames from the same
-% stationary camera to appear in both training and test sets. Kamble et al.
-% demonstrated how severe this effect is: randomly shuffling frames from one
-% time-lapse camera raised the correlation from $-0.22$ to $0.91$
-% ~\cite{kambleMobileImageDrivenPM252025}. Nathvani et al. observed that a model
-% trained on fixed sites in Accra dropped to near-chance accuracy on an unseen
-% site ~\cite{nathvaniHereNowEvaluating2023}, and Byler et al. reported accuracy
-% falling from 80\% at seen national parks to 30--66\% at held-out parks
-% ~\cite{bylerLocationGeneralizabilityImageBased2025}. Several studies also feed
-% concurrent station measurements into the network, allowing it to bypass the
-% image ~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026}, or apply colour-jitter
-% augmentation that alters the haze signal itself
-% ~\cite{bylerLocationGeneralizabilityImageBased2025}. In our experiments, we
-% therefore enforce grouped splits, evaluate on a held-out unseen-region subset,
-% and avoid colour or contrast augmentations.
-
-% \subsection{Evaluation issues in published benchmarks}
-% Reported metrics across recent papers are high yet difficult to compare. Five
-% reviewed studies use the same Kaggle India-Nepal dataset of 12,240 photos from
-% eight locations and report six-class accuracies between 85\% and 96\%
-% ~\cite{dohaDeepMultiTaskLearning2026,abdelsalamSkyFuseNetCrossAttentionSwin2026,kumaar.bImageBasedAir2025,vermaImagebasedAirPollution2025,razimiIntegratingDeepLearning2024a}.
-% Because all five split at the image level, the same cameras appear in both
-% splits. Verma et al. apply class balancing and augmentation prior to splitting
-% ~\cite{vermaImagebasedAirPollution2025}, Razimi et al. report validation accuracy
-% with no separate test set ~\cite{razimiIntegratingDeepLearning2024a}, and Kumaar
-% and Deepak report 85\% test accuracy despite validation curves staying near
-% 60--67\% ~\cite{kumaar.bImageBasedAir2025}.
-
-% Single-camera studies produce even higher scores because the scene background
-% remains constant. Zhang et al. obtain 90.65\% on 2,622 images from one station
-% camera while tuning hyperparameters on the test set
-% ~\cite{zhangAirQualityLevel2024}. Chakraborty et al. reach $R^2=0.93$ using
-% manually selected regions from a single CCTV camera
-% ~\cite{chakrabortyCanImageTell2024}, Mohan et al. report $R^2\approx0.96$ on
-% 244--499 images per site with apparent oversampling before cross-validation
-% ~\cite{mohanDeepLearningBasedPM252025}, and Kaushal et al. report 97.87\% on a
-% 90-image test split ~\cite{kaushalEvaluationDeepLearning2024}. Such setups do not
-% indicate how a model behaves on a photograph from a new street.
-
-% Multimodal benchmarks exhibit similar pitfalls. SkyFuseNet reports $R^2=0.998$,
-% yet its tabular inputs include concurrent PM$_{10}$ readings, and its own
-% ablation shows an RMSE of 6.05\,\textmu g/m$^3$ from sensors alone compared with
-% 158.95\,\textmu g/m$^3$ from the image alone
-% ~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026}. Doha et al. report that
-% physical descriptors add two to four percentage points over ResNet-50, while
-% their regression error of 31.5\,\textmu g/m$^3$ exceeds the width of several
-% AQI bins that they classify at 95\% accuracy
-% ~\cite{dohaDeepMultiTaskLearning2026}.
-
-% Studies using spatial holdouts report much lower scores. At held-out national
-% parks, Byler et al. never classify an ``Unhealthy'' image correctly, and their
-% ground truth is ozone-based ~\cite{bylerLocationGeneralizabilityImageBased2025}.
-% SmartCamAirDetect relies on ten fixed traffic cameras in Hong Kong
-% ~\cite{hanSmartCamAirDetectContrastiveApproach2025}, whereas the 99.6\% accuracy
-% reported by Lee and Manova comes from multispectral drone imagery with an
-% unreported split ~\cite{leeEnhancingPM25Detection2025}. Furthermore, papers mix
-% Chinese and US EPA scales, three to six classes, \textmu g/m$^3$ versus AQI,
-% and accuracy versus $R^2$, preventing direct numerical comparison. Higher errors
-% on unseen stations are expected when spatial leakage is removed. Smartphone
-% evidence is also scarce: only Kamble et al. evaluate smartphone images, captured
-% from one fixed viewpoint ~\cite{kambleMobileImageDrivenPM252025}.
-
-% \subsection{Lightweight and mobile-oriented models}
-% Only a small fraction of studies explicitly target smartphones. Kamble et al.
-% pair EfficientNet features with smartphone photography and compare HDR against
-% non-HDR capture, noting that HDR tone mapping weakens the linear correlation
-% with \pmtwofive{} ~\cite{kambleMobileImageDrivenPM252025}. MDNet targets model
-% size as a primary deployment obstacle ~\cite{wangLightweightAirQuality2024}.
-% Neither paper combines unseen-location evaluation with measured on-device
-% compute and memory costs. MobileNetV3 ~\cite{howard2019mobilenetv3} remains a
-% widely deployed lightweight backbone supported directly in Core ML and
-% TensorFlow Lite.
-
-% \subsection{Vision-language and frontier models}
-% Multimodal foundation models have only recently been explored for air quality.
-% Vahdatpour et al. pair BLIP-2 with a diffusion model to classify and visualise
-% sky images ~\cite{vahdatpourForecastingVisualizingAir2025}, but still use a
-% trained CNN for the actual estimate. We are not aware of prior work measuring
-% zero-shot AQI estimation by current frontier models on street-level photographs
-% or comparing them directly against specialised on-device networks on the same
-% test images.
-
-% =====================================================================
-% =====================================================================
-% [PEER REVIEW - STYLE SHIFT & READABILITY (Section IV)]
-% Here the writing style shifts back from the Section II/III style to very dense,
-% heavily cited academic prose (19 citations in ~65 lines!). The research here is
-% super thorough and answers RQ4 directly, but packing 3-4 numbers into almost
-% every sentence makes it read a bit like an AI deep-research synthesis.
-% Consider simplifying a few technical camera/Android hardware terms as noted below.
-% =====================================================================
 \section{Smartphone Camera and Hardware Constraints}
 \label{sec:mobile}
-% =====================================================================
 
 \subsection{Global smartphone ownership}
 
@@ -992,9 +637,6 @@ internet ~\cite{gsma2026somic}. Smartphones account for 7.41 of the 8.83 billion
 active mobile subscriptions ~\cite{ericsson2025mobility}, split roughly into one
 quarter iOS and three quarters Android ~\cite{counterpoint2026installed,
 statcounter2026os}. Virtually all of these devices carry a rear camera, and new
-% [PEER REVIEW - GRAMMAR & SIMPLIFY]:
-%   - "commonly ship 50-megapixel main sensors" -> "commonly ship with 50-megapixel main sensors"
-%   - "that bin pixels into 12-megapixel outputs" -> Not everyone in CI knows what "pixel binning" is. You could say: "that combine $2\times2$ pixel blocks ('pixel binning') into 12-megapixel photos."
 handsets commonly ship 50-megapixel main sensors ~\cite{omdia2025cameras,
 counterpoint2024camera} that bin pixels into 12-megapixel outputs. Software
 requiring only a standard camera photo can therefore reach far more users than
@@ -1003,9 +645,6 @@ dedicated air-quality hardware.
 \subsection{Camera processing effects}
 
 Smartphone JPEGs differ substantially from raw sensor readings. Before saving an
-% [PEER REVIEW - COMPLEX WORDS & BROKEN EQREF]:
-%   1. [TOO COMPLEX / SIMPLIFY]: "demosaicing, white-balance estimation, multi-frame HDR merging, local tone mapping" -> A bit heavy on photography jargon. You could simplify to: "colour reconstruction (demosaicing), white-balance adjustment, multi-frame HDR merging, shadow/highlight balancing (local tone mapping), sharpening, and saturation boosts."
-%   2. [LATEX BUG]: `Eq.~\eqref{eq:scatter}` here points to the commented-out equation on line ~587!
 image, the image signal processor (ISP) performs demosaicing, white-balance
 estimation, multi-frame HDR merging, local tone mapping, sharpening, and
 saturation boosts. Google's HDR+ pipeline includes an explicit \emph{dehaze}
@@ -1037,11 +676,6 @@ Elite ~\cite{aibenchmark2026ranking}. At roughly the 75th percentile of active
 hardware sits a mid-2023 Galaxy~A24 carrying two Cortex-A76 cores, six
 Cortex-A55 cores, and 4--8\,GB of RAM ~\cite{russell2025inequality}.
 
-% [PEER REVIEW - CLARITY FOR FELLOW STUDENTS]:
-%   - When I first read "NPU", "LiteRT's NPU delegate", and "Java heap", I had to pause and think.
-%   - Tiny clarification that helps readers who haven't built Android apps:
-%     * Write out "Neural Processing Units (NPUs)" on first use.
-%     * Note briefly that "LiteRT (formerly TensorFlow Lite)" is Google's on-device ML runtime and an "NPU delegate" is the driver plugin that offloads neural network math from the CPU to a dedicated AI chip.
 Dedicated NPUs cannot be relied upon across Android devices. Google deprecated
 the Neural Networks API in Android~15, and LiteRT's NPU delegate requires
 Android~12 (API~31) on a 64-bit build ~\cite{litert2026}, whereas CPU execution
@@ -1064,10 +698,8 @@ purely on CPU without assuming NPU access. Meeting this specification requires
 model weights of a few megabytes, working memory well below 100\,MB, and
 single-photo inference taking tens of milliseconds on a single performance core.
 
-% =====================================================================
 \section{Data, Image Processing and Evaluation}
 \label{sec:data}
-% =====================================================================
 
 \subsection{PM25Vision dataset and cleaning}
 
@@ -1078,10 +710,6 @@ smartphones at 1024$\times$768 or 1024$\times$576 resolution, with roughly half
 from Asia, a quarter from Europe, and 12\% from North America. Labels are US EPA
 AQI scores between 1 and 530 spanning six bins: Good (0--50), Moderate
 (51--100), Unhealthy for Sensitive Groups (USG, 101--150), Unhealthy (151--200),
-% [PEER REVIEW - COMPLEX WORDS & STUDENT QUESTION]:
-%   - "piecewise-linear mapping of 24-hour \pmtwofive{} concentration" -> Simpler: "converts 24-hour \pmtwofive{} concentrations into a 0--500 score using linear segments within each health category".
-%   - "Deterministic cleaning" -> Sounds overly clinical/robotic; simpler: "A reproducible data-cleaning pipeline".
-%   - [STUDENT QUESTION]: What does "collapsed multi-station duplicates using the median AQI" mean? Does it mean the dataset had the exact same image file linked to multiple nearby stations with different AQI numbers? Adding "(where the same image was paired with multiple nearby stations)" would make that 100% clear!
 Very Unhealthy (201--300), and Hazardous ($>$300). The US EPA AQI is a
 piecewise-linear mapping of 24-hour \pmtwofive{} concentration
 ~\cite{epa2024aqi}, and we predict AQI directly because that is the scale shown
@@ -1112,10 +740,6 @@ skews cleaner and contains almost no Hazardous samples.
 
 \subsection{Evaluation protocol}
 
-% [PEER REVIEW - TOO COMPLEX / SIMPLIFY]:
-%   - "grouped by station or by 25~km spatial clusters (single-linkage on Haversine distance)" -> That packs a lot of terminology into 10 words!
-%   - Simpler version: "grouped either by station or into 25~km geographic clusters (chaining together any stations within 25~km on the Earth's surface so nearby stations always stay in the same fold)."
-%   - Also, wait: did you group by station OR by 25 km clusters? Saying "grouped by station or by 25 km spatial clusters" makes the reader wonder which models used station grouping and which used 25 km cluster grouping! Clarify if station grouping was default and 25 km clustering was used for Fusion R1's epoch selection (as mentioned on line ~994).
 Because fixed cameras and dense urban clusters cause random splits to leak
 location information, all model selection used five-fold
 \texttt{StratifiedGroupKFold} stratified by AQI category and grouped by station
@@ -1134,9 +758,6 @@ AQI points, RMSE, $R^2$, and Spearman rank correlation; categorical performance
 is scored with six-class accuracy, accuracy within one category ($\pm$1 Acc),
 macro-F1, and tail MAE for
 AQI$>$200. % [PEER REVIEW - TOO COMPLEX / SIMPLIFY FOR CLASSMATES]:
-%   - Most students in our CI class haven't seen "station-level cluster bootstrap" or "paired station bootstrap".
-%   - Your explanation is technically accurate, just add a quick plain-English intuition:
-%     "Because photos from the same station look similar, we compute 95\% confidence intervals by resampling whole stations (rather than individual photos) 1,000 times with replacement, and compare models on the exact same station resamples."
 Because images from the same station are correlated, 95\% confidence intervals
 come from a station-level cluster bootstrap with 1,000 resamples with
 replacement, and model differences use a \emph{paired} station bootstrap on
@@ -1144,7 +765,6 @@ identical resamples.
 
 \subsection{Handcrafted haze filters}
 
-% [PEER REVIEW - LATEX BUG]: Second occurrence of `Eq.~\eqref{eq:scatter}` pointing to the commented-out equation on line ~587.
 Before training neural networks, we tested simple image-processing filters
 motivated by Eq.~\eqref{eq:scatter} (notebook~2). On images resized to
 256$\times$192 with RGB channels $I^c \in[0,1]$, we computed six pixel-wise
@@ -1204,9 +824,6 @@ brightness, contrast, saturation, and hue augmentations across all models.
 
 \subsection{Metadata encoding}
 
-% [PEER REVIEW - GREAT FEATURE ENGINEERING + SMALL CLARITY TIP]:
-%   - I really like this cyclic/spherical encoding! To help classmates who wonder why you didn't just feed raw [latitude, longitude, month] into the MLP, you could add half a sentence:
-%     "...placing coordinates on the 3D unit sphere (avoiding the $-180^\circ/+180^\circ$ longitude jump) and wrapping month 12 (December) smoothly into month 1 (January)."
 The only non-image fields reliably available offline on a phone are coordinates
 and date. We encode latitude $\varphi$, longitude $\lambda$, and month $m$ as
 \begin{equation}
@@ -1218,13 +835,9 @@ January. Concurrent air-station measurements are excluded because a standalone
 phone has no access to them and models given sensor inputs ignore the photograph
 ~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026}.
 
-% =====================================================================
 \section{Models}
 \label{sec:models}
-% =====================================================================
 
-% [PEER REVIEW - STUDENT CLARITY]:
-%   - Briefly mention *why* every deep model predicts `AQI / 100` (e.g., "scaling the 0--500 AQI target into roughly $[0, 5]$ to keep neural network gradients well-scaled during training").
 We trained nine models spanning classical baselines to multimodal neural
 networks (Table~\ref{tab:main}). Every deep model predicts AQI$/ 100$ from a
 whole-image resize, keeping both sky and ground intact. Geometric augmentations
@@ -1245,10 +858,6 @@ MSE loss, seeing no pixels at all.
 
 \subsection{From-scratch CNNs with built-in haze filters}
 
-% [PEER REVIEW - CONFUSING TERM ("fixed, differentiable")]:
-%   - Wait: if `HazeFilters` is the very first layer on the raw input image and has no learnable weights ("fixed"), why does it matter that it is "differentiable"? No gradients need to flow backward past the input image!
-%   - Saying "a fixed, non-learnable \texttt{HazeFilters} preprocessing layer implemented on the GPU in PyTorch" makes much more sense to a student reader.
-%   - Also on line 942: "two squeeze-and-excitation blocks that reweight channels dynamically" -> Nice and clear! You can add "(acting as lightweight channel attention)" to link it to attention concepts from class.
 Notebook~3 implements two small CNNs operating on 144$\times$192 images. Both
 begin with a fixed, differentiable \texttt{HazeFilters} layer that concatenates
 five filter maps (dark channel, saturation, brightness, Sobel edges, and local
@@ -1269,15 +878,6 @@ output (1.52\,M parameters). It trains for 30 epochs under MSE loss with AdamW
 decay, gradient clipping at 1.0, and batch size 32. It is our main image-only
 reference.
 
-% [PEER REVIEW - GRAMMAR & VERY DENSE / COMPLEX PARAGRAPH (Section VI-D)]:
-%   1. Grammar (line 957): "adapts the architecture of ~\cite{...}" -> Don't use a citation number as a noun ("of [11]"). Write: "adapts the PFRML architecture of Wang et al.~~\cite{...}".
-%   2. [TOO COMPLEX / SIMPLIFY]: As a fellow CI student, this paragraph was the hardest part of the paper to digest because every sentence introduces 3 new mathematical mechanisms!
-%      Here is how you can explain the key pieces in simpler words:
-%      - "196 spatial tokens" -> Explain that a $14 \times 14$ grid has $14 \times 14 = 196$ spatial patches (tokens).
-%      - "Six unit-hypersphere class prototypes $p_k$, updated by exponential moving average" -> Simpler: "Six length-normalised reference vectors (prototypes) $p_k$---one for each EPA AQI category---are gradually updated using a running average (exponential moving average) of the features in that class. For each image, the model compares its feature vector $\chi$ to all six prototypes using cosine similarity..."
-%      - "class weights $w_k \propto N_k^{-0.5}$" -> Simpler: "weighting rare pollution categories more heavily (inversely proportional to the square root of class size $N_k$)".
-%      - "sigmoid-gated physics prior built from four optical scalars" -> Simpler: "a small physics gate that rescales features using four classical haze numbers computed from the image (brightness entropy, contrast, dark-channel transmission $t$, and optical thickness $-\ln t$)."
-%   3. [CONSISTENCY WITH SECTION III-G]: Note that in Section III-G (lines 506-512) you said PFRML uses K-means clustering and Euclidean distance, whereas here you use cosine similarity on the unit hypersphere + EMA updates + a 4-scalar physics gate (inspired by Doha et al. [13]). Explicitly mention that you adapted/combined these in your implementation!
 \subsection{PFRML}
 
 PFRML full adapts the architecture of
@@ -1304,10 +904,6 @@ Fusion R1 retains the DCM and Transformer from PFRML, drops the prototype branch
 after cross-validation showed it hurt regression error, and adds the metadata
 branch (Fig.~\ref{fig:pipeline}A). Writing $B$ for the backbone, $N$ for the DCM
 neck, $T$ for the Transformer, and $g$ for the metadata encoder:
-% [PEER REVIEW - MATH NOTATION CLASH]:
-%   - In Eq.~(7) (line ~900), you used the letter $m$ for the capture month ($m \in \{1,\dots,12\}$).
-%   - Here in Eq.~(8) and Eq.~(10), you reuse the exact same letter $m$ for the 32-dimensional metadata embedding vector ($m = g(z) \in \mathbb{R}^{32}$)!
-%   - Consider changing the metadata embedding vector to $e_{\mathrm{meta}}$ or $u$ so $m$ doesn't mean two different things on the same page.
 \begin{align}
   \chi    & = T\bigl( N(B(x)) \bigr) \in \mathbb{R}^{224}, \qquad m = g(z) \in \mathbb{R}^{32}, \\
   \hat{y} & = 100 \cdot h\bigl( [\chi;\, m] \bigr),
@@ -1350,10 +946,8 @@ Fig.~\ref{fig:curves} plots training loss curves for all five neural models.
   \label{fig:pipeline}
 \end{figure*}
 
-% =====================================================================
 \section{Frontier Models as Zero-Shot Estimators}
 \label{sec:frontier}
-% =====================================================================
 
 Frontier multimodal models cannot run offline on a phone: they execute in remote
 data centres, require network access, receive the user's photo and location, and
@@ -1392,8 +986,6 @@ to three decimal places along with the capture month, permitting prior knowledge
 of regional air quality and matching Fusion R1's inputs. Full prompt wording is
 listed in the Appendix.
 
-% [PEER REVIEW - SIMPLIFY WORDING]:
-%   - "renamed to an opaque numeric ID" -> Simpler: "renamed to an anonymous number (so the filename does not reveal the location, date, or AQI)".
 To prevent label leakage, each call runs inside an isolated working directory
 containing only the target image renamed to an opaque numeric ID, leaving no
 metadata files reachable. Claude is limited strictly to the file-reading tool
@@ -1413,19 +1005,14 @@ including 39 images taken more than 25~km from any training photo. All 800
 queries (200 photos $\times$ two agents $\times$ two conditions) returned valid
 JSON on the first try.
 
-% =====================================================================
 \section{Results}
 \label{sec:results}
-% =====================================================================
 
 All results in this section were produced by two notebooks:
 \texttt{4.models-eval-and-result.ipynb} trains and evaluates every model under
 the Section~\ref{sec:data} protocol, while
 \texttt{5.frontier-and-mobile-deployment.ipynb} runs the frontier agents
 alongside the footprint, distance, and occlusion checks on those saved
-% [PEER REVIEW - STUDENT CONFUSION / CLARITY]:
-%   - When I read "Six architectures had earlier recorded runs under the same recipes; our rerun reproduced five of them...", I was confused about what "earlier recorded runs" meant! Were those runs from another paper, or earlier exploratory runs from your own group before the final clean rerun?
-%   - Clarify slightly: "During development, six of our architectures were run once before our final unified rerun; the final rerun reproduced five of them within 1~AQI point..." (or move this sentence into Section VIII-C "Run-to-run variation", where it fits naturally!).
 checkpoints. Six architectures had earlier recorded runs under the same recipes;
 our rerun reproduced five of them within 1~AQI point of their previous test MAE,
 with the Metadata MLP diverging (the metadata-off ablation of Fusion R1 also
@@ -1522,12 +1109,6 @@ it up to roughly AQI~200 before flattening out at higher pollution levels.
   \label{fig:mae}
 \end{figure*}
 
-% [PEER REVIEW - TWO IMPORTANT CLARIFICATIONS FOR READERS (Section VIII-B)]:
-%   1. [EXPLAIN NEGATIVE R^2 SIMPLY]: A lot of students forget how $R^2$ can be negative! Add a quick parenthetical or phrase: "$R^2 = -0.05$ (meaning its squared error is worse than simply guessing the average AQI for every photo)".
-%   2. [WHY DO IMAGE-ONLY MODELS HAVE *LOWER* MAE ON UNSEEN REGIONS IN TABLE I?]:
-%      Look at Table I: on Unseen regions (>25 km), Median drops from 63.6 -> 56.6, Ridge-54 drops from 54.8 -> 50.0, HazeCNN drops from 51.4 -> 45.7, and MobileNetV3-S drops from 41.8 -> 39.2!
-%      At first glance, a student or examiner might ask: "Wait, why do your image-only models have LOWER error on unseen regions than on seen regions?!"
-%      The answer was buried back on line 801: the >25 km test subset has cleaner air on average and almost zero Hazardous (>300 AQI) photos, so the baseline MAE is naturally lower (Median MAE is 56.6 instead of 63.6). Remind the reader of that right here so they compare models *against the 56.6 Median baseline* (or look at $R^2$) on the >25 km column!
 \subsection{Unseen regions and the metadata shortcut (RQ2)}
 
 Despite seeing no pixels, Metadata MLP achieves 36.8 MAE on the full test set,
@@ -1570,7 +1151,6 @@ standalone MobileNetV3-S) and 32.4 beyond 100~km, where the main head averages
 performs far worse (44.6 to 55.0 across seeds) because the main head never
 encountered a zero metadata embedding during
 training. % [PEER REVIEW - COMPLEX WORDS / SIMPLIFY]:
-%   - "avoid stale regional priors" -> Simpler: "avoid misleading location guesses learned from faraway training cities". (By the way, this dual-head switching idea is really clever!)
 Switching from the main head to the auxiliary head beyond roughly 100~km
 therefore offers a zero-cost way to avoid stale regional priors, though the
 100~km threshold was observed on the test set and needs verification on held-out
@@ -1654,9 +1234,6 @@ than roughly 2 points should be treated as noise on this benchmark.
 
 \subsection{Error distribution across AQI categories}
 
-% [PEER REVIEW - POTENTIALLY CONFUSING PHRASE ("regression towards the mean")]:
-%   - Because this is a regression task, saying "regression towards the mean" can confuse students into thinking you mean "linear regression".
-%   - You explain it right after ("with clean air over-predicted and polluted air under-predicted"), which is great! You could make it even clearer: "show a strong pull towards the dataset average (regression to the mean), where models over-predict clean air and under-predict heavily polluted air."
 Per-category errors in Fig.~\ref{fig:perbin} show strong regression towards the
 mean across every model, with clean air over-predicted and polluted air
 under-predicted. Bias is largest in the Hazardous bin, where mean signed error
@@ -1700,7 +1277,6 @@ same subset. Neither gap reaches statistical significance ($-3.1$, CI [$-8.4$,
 2.0] for Claude; $-2.2$, CI [$-7.9$, 3.3] for Gemini), though both agents post
 the highest Spearman rank correlation (0.86) and exact bin accuracy (55\% and
 53\%). % [PEER REVIEW - SIMPLIFY STATISTICAL SHORTHAND]:
-%   - "with the latter gap narrowly crossing zero ($-4.5$, CI [$-11.2$, 0.8])" -> Simpler: "although the 95\% confidence interval slightly crosses zero ($-4.5$, CI [$-11.2$, 0.8]), meaning the difference is just shy of statistical significance".
 Using the image alone, Claude (32.6) essentially matches Fusion R1 and
 outperforms MobileNetV3-S (37.1), with the latter gap narrowly crossing zero
 ($-4.5$, CI [$-11.2$, 0.8]), while photo-only Gemini (40.1) trails Fusion R1
@@ -1852,7 +1428,6 @@ Fusion R1 adds only 42\% more FLOPs and roughly 2\,ms of latency over
 MobileNetV3-S while gaining 6.1 MAE points. PFRML matches Fusion R1's FLOP count
 yet runs four times slower because its physics gate and attention pooling
 dispatch many small operations. % [PEER REVIEW - CLARITY FOR CI STUDENTS]:
-%   - Briefly remind classmates what `fp32`, `fp16`, and `int8` mean in Table IV / here: e.g., "Reducing weight precision from 32-bit to 16-bit floating point (fp32 to fp16) cuts Fusion R1's file size in half..."
 Quantising weights from fp32 to fp16 cuts Fusion R1's file size in half to
 3.85\,MB while shifting test MAE by at most 0.11 points across all models
 ($+0.03$ for Fusion R1).
@@ -1875,7 +1450,6 @@ To verify which image regions drive predictions, we greyed out each cell of a
 $7 \times 7$ grid across 300 test photos and recorded the resulting shift in
 predicted AQI (Fig.~\ref{fig:occlusion}). Both Fusion R1 and MobileNetV3-S draw
 roughly half of their sensitivity (49\% for Fusion R1) from the three middle
-% [PEER REVIEW - LATEX BUG]: Third occurrence of `Eq.~\eqref{eq:scatter}` pointing to the commented-out equation on line ~587.
 rows covering the horizon and distant structures, and only 9.5\% from the top
 row of open sky. That spatial weighting aligns with Eq.~\eqref{eq:scatter}, as
 atmospheric attenuation appears primarily through fading contrast on distant
@@ -1894,10 +1468,8 @@ own.
   \label{fig:occlusion}
 \end{figure*}
 
-% =====================================================================
 \section{Deployment Feasibility and Model Selection}
 \label{sec:deploy}
-% =====================================================================
 
 We evaluate our candidate models against the target device from
 Section~\ref{sec:mobile}, a CPU-only octa-core smartphone with at least 3\,GB of
@@ -1958,10 +1530,8 @@ are underestimated. An optional cloud query to a frontier model can be exposed
 for users who want a second opinion, provided they explicitly consent to
 uploading their photo and location.
 
-% =====================================================================
 \section{Discussion and Limitations}
 \label{sec:discussion}
-% =====================================================================
 
 Several caveats bound how strongly these results should be interpreted. Our
 frontier benchmark covers 200 images, a single query per image, and one snapshot
@@ -1974,11 +1544,6 @@ though station AQI labels are stored separately and providing only the capture
 month blocks exact daily lookup. Their awareness of regional pollution patterns
 acts as the same type of prior learned by our metadata branch.
 
-% [PEER REVIEW - COMPLEX WORDS / SIMPLIFY (Section X)]:
-%   - Line 1621 above: "pretraining corpora" -> Simpler: "pretraining datasets".
-%   - Line 1628 here: "setting an irreducible error floor" -> Simpler: "creating a minimum level of label noise that no image model can overcome".
-%   - Lines 1648-1651 below: "distilling frontier photo + GPS + month outputs as soft labels on unlabelled imagery, and tail-aware training through sample reweighting or quantile regression" -> Very dense ML jargon!
-%     Simpler version: "training the small phone model to mimic the predictions of large cloud models on unlabelled street photos (knowledge distillation), and improving accuracy on rare hazardous days by giving high-pollution photos extra weight during training or predicting upper-bound percentiles (quantile regression)."
 Ground-truth noise and geographic imbalance affect every model on PM25Vision.
 Each label is taken from the nearest monitoring station, which may sit several
 kilometres away or differ slightly in timestamp, setting an irreducible error
@@ -2006,10 +1571,8 @@ month outputs as soft labels on unlabelled imagery, and tail-aware training
 through sample reweighting or quantile regression are practical next steps to
 reduce hazardous-air underestimation.
 
-% =====================================================================
 \section{Conclusion}
 \label{sec:conclusion}
-% =====================================================================
 
 On the global PM25Vision benchmark, our MobileNetV3-Small image-metadata fusion
 network (Fusion R1) reaches a test MAE of 35.6 AQI points, places 90\% of test
@@ -2084,7 +1647,6 @@ python -m pytest -q                        # unit tests
                                  # every report figure -> results/, report/
 cd report && tectonic final_report.tex
 \end{lstlisting}
-% [PEER REVIEW - FILENAME TYPO]: In the listing above, your LaTeX file in `report/` is named `main.tex`, not `final_report.tex`!
 
 \textbf{Repository layout.}
 \begin{lstlisting}
