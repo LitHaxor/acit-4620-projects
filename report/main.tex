@@ -553,64 +553,84 @@ transfer equations as the next frontier for domain-invariant estimation.
 
 \subsection{Global smartphone ownership}
 
-Worldwide, 84\% of people aged ten and over own a mobile phone
-~\cite{itu2026facts}, and 4.6 billion use their own smartphone for mobile
-internet ~\cite{gsma2026somic}. Smartphones account for 7.41 of the 8.83 billion
-active mobile subscriptions ~\cite{ericsson2025mobility}, split roughly into one
-quarter iOS and three quarters Android ~\cite{counterpoint2026installed,
-statcounter2026os}. Virtually all of these devices carry a rear camera, and new
-handsets commonly ship 50-megapixel main sensors ~\cite{omdia2025cameras,
+Worldwide, 84\% of people aged ten and over own a mobile
+phone~\cite{itu2026facts}, and 4.6 billion use their own smartphone for mobile
+internet~\cite{gsma2026somic}. Smartphones account for 7.41 of the 8.83 billion
+active mobile subscriptions~\cite{ericsson2025mobility}, split roughly into one
+quarter iOS and three quarters Android~\cite{counterpoint2026installed,
+statcounter2026os}. Virtually all of these devices carry a camera, and new model
+commonly includes a 50-megapixel main sensors~\cite{omdia2025cameras,
 counterpoint2024camera} that bin pixels into 12-megapixel outputs. Software
 requiring only a standard camera photo can therefore reach far more users than
-dedicated air-quality hardware.
+dedicated air-quality monitoring station.
 
 \subsection{Camera processing effects}
 
 % [REVIEW][UNCLEAR] Two big issues here: (1) Eq.~\eqref{eq:scatter} does not exist anywhere in main.tex (renders as "??"—looks like Koschmieder's scattering equation got dropped). (2) This cites Kamble et al. saying HDR reduces correlation with PM2.5, whereas Section II cited the same paper saying HDR images improved estimation by over 20%. Which way does HDR actually go?
+% ANS: HDR combined with other inputs improves the estimation, standalone HDR images are bad
 Smartphone JPEGs differ substantially from raw sensor readings. Before saving an
 image, the image signal processor (ISP) performs demosaicing, white-balance
 estimation, multi-frame HDR merging, local tone mapping, sharpening, and
 saturation boosts. Google's HDR+ pipeline includes an explicit \emph{dehaze}
-stage that darkens shadow pixels ~\cite{hasinoff2016hdrplus}, directly modifying
-the dark channel and contrast cues in Eq.~\eqref{eq:scatter}. Colour rendering
-also varies across manufacturers for the exact same scene
-~\cite{wang2023smartphonecolor}, and HDR processing reduces correlation with
-\pmtwofive{} ~\cite{kambleMobileImageDrivenPM252025}. Because of this camera
-variability, training data needs wide device diversity, which PM25Vision
-provides through crowdsourced dashcam and phone imagery. Colour, brightness, and
-contrast augmentations should be omitted so the model retains sensitivity to
-real haze appearance ~\cite{bylerLocationGeneralizabilityImageBased2025}, and
-relative cues such as contrast loss between near and far objects remain more
-stable across devices than absolute colour.
+stage that darkens shadow pixels~\cite{hasinoff2016hdrplus}, directly modifying
+the dark channel and contrast cues in,
+\begin{equation}
+  I(x) = J(x)\,t(x) + A\,\bigl( 1 - t(x) \bigr), \qquad t(x)
+       = e^{-\beta\, d(x)}, \label{eq:scatter}
+\end{equation}
+Colour rendering also varies across manufacturers for the exact same
+scene~\cite{wang2023smartphonecolor}, and HDR processing reduces correlation
+with \pmtwofive{}~\cite{kambleMobileImageDrivenPM252025} when its not combined
+with weather variables. Because of this camera variability, training data needs
+wide device diversity, which PM25Vision provides through crowdsourced dashcam
+and phone imagery. Colour, brightness, and contrast augmentations should be
+omitted so the model retains sensitivity to real haze
+appearance~\cite{bylerLocationGeneralizabilityImageBased2025}, and relative cues
+such as contrast loss between near and far objects remain more stable across
+devices than absolute colour.
 
 \subsection{Hardware profile of active devices}
 
-Smartphones in everyday use lag behind newly shipped models. Average replacement
-cycles sit around 43 months ~\cite{counterpoint2025replacement}, leaving the
-median active phone over two years old ~\cite{russell2025inequality}, while a
-memory-price spike drove global shipments down 22\% year on year in Q3 2026
-~\cite{idc2026q3}. Phones shipped in 2025 averaged 8.4\,GB of RAM
-~\cite{counterpoint2026dram}, though public installed-base RAM statistics do not
-exist; even AnTuTu benchmark users, who skew towards newer hardware, still
-include 7.6\% on 4\,GB or less ~\cite{antutu2026ram}. Compute varies across a
-much wider range. On AI Benchmark, a common budget chip such as the
-Snapdragon~680 scores 92 compared with 20,726 for the 2025 flagship Snapdragon~8
-Elite ~\cite{aibenchmark2026ranking}. At roughly the 75th percentile of active
+Smartphones in everyday use lag behind newly released models. Average
+replacement cycles sit around 43 months ~\cite{counterpoint2025replacement},
+leaving the median active phone over two years old~\cite{russell2025inequality},
+while a memory-price spike drove global shipments down 22\% year on year in Q3
+2026~\cite{idc2026q3}. Phones shipped in 2025 averaged 8.4\,GB of
+RAM~\cite{counterpoint2026dram}. Public base RAM statistics do not exist; even
+AnTuTu benchmark users, who skew towards newer hardware, still include 7.6\% on
+4\,GB or less~\cite{antutu2026ram}. Compute varies across a much wider range. On
+AI Benchmark, a common budget chip such as the Snapdragon~680 scores 92 compared
+with 20,726 for the 2025 flagship Snapdragon~8
+Elite~\cite{aibenchmark2026ranking}. At roughly the 75th percentile of active
 hardware sits a mid-2023 Galaxy~A24 carrying two Cortex-A76 cores, six
-Cortex-A55 cores, and 4--8\,GB of RAM ~\cite{russell2025inequality}.
+Cortex-A55 cores, and 4--8\,GB of RAM~\cite{russell2025inequality}.
 
-% [REVIEW][STYLE] "NPU" isn't defined on first use (Neural Processing Unit), and it would help to gloss "LiteRT" briefly (Google's mobile inference runtime, formerly TensorFlow Lite). Also Fig.~\ref{fig:devices}a is referenced here even though the figure doesn't appear until Section IX (~800 lines later)—consider noting "(shown later in Fig.~\ref{fig:devices}a)" or moving the figure closer.
-Dedicated NPUs cannot be relied upon across Android devices. Google deprecated
-the Neural Networks API in Android~15, and LiteRT's NPU delegate requires
-Android~12 (API~31) on a 64-bit build ~\cite{litert2026}, whereas CPU execution
-runs almost everywhere (Fig.~\ref{fig:devices}a). GPU APIs are widely present,
-with 88.8\% of Google Play devices supporting Vulkan~1.1 and 98.2\% supporting
-OpenGL ES~3.2 ~\cite{android2025dashboard}. On iOS, 79\% of active iPhones run
-iOS~26, guaranteeing at least an A13 processor and Neural Engine access via Core
-ML ~\cite{apple2026adoption}. Per-app memory is also bounded, with Android
-guaranteeing 128--256\,MB of Java heap on typical screen densities
-~\cite{android16cdd} and Android~17's memory limiter capping foreground apps at
-2\,GB on 4\,GB phones ~\cite{android2026memorylimiter}.
+Dedicated Neural Processing Units (NPU) cannot be relied upon across Android
+devices. Google deprecated the Neural Networks API in Android~15, and LiteRT's
+NPU delegate requires Android~12 (API~31) on a 64-bit build~\cite{litert2026},
+whereas CPU execution runs almost everywhere (Fig.~\ref{fig:devices}a). GPU APIs
+are widely present, with 88.8\% of Google Play devices supporting Vulkan~1.1 and
+98.2\% supporting OpenGL ES~3.2 ~\cite{android2025dashboard}. On iOS, 79\% of
+active iPhones run iOS~26, guaranteeing at least an A13 processor and Neural
+Engine access via Core ML ~\cite{apple2026adoption}. Per-app memory is also
+bounded, with Android guaranteeing 128--256\,MB of Java heap on typical screen
+densities ~\cite{android16cdd} and Android~17's memory limiter capping
+foreground apps at 2\,GB on 4\,GB phones ~\cite{android2026memorylimiter}.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/final_devices.png}
+  \caption{
+    (a) Share of Google Play devices running each Android version or newer,
+    October 2026 ~\cite{heise2026android}; LiteRT's CPU path runs on
+    Android~8.1+. (b) RAM of phones tested with AnTuTu in Q2 2026
+    ~\cite{antutu2026ram}, a sample biased towards new phones. (c) Memory each
+    model needs (fp16 weights plus the activation upper bound) against the
+    minimum app heap Android guarantees ~\cite{android16cdd} and the app limit
+    on a 4\,GB phone ~\cite{android2026memorylimiter}.
+  }
+  \label{fig:devices}
+\end{figure*}
 
 \subsection{Target device specification}
 
@@ -627,7 +647,7 @@ single-photo inference taking tens of milliseconds on a single performance core.
 
 \subsection{PM25Vision dataset and cleaning}
 
-PM25Vision ~\cite{pm25vision2025} links crowdsourced daytime street-level
+PM25Vision~\cite{pm25vision2025} links crowdsourced daytime street-level
 photographs to \pmtwofive{} AQI values from nearby monitoring stations. The
 photos were collected between 2014 and 2025 across varied dashcams and
 smartphones at 1024$\times$768 or 1024$\times$576 resolution, with roughly half
@@ -635,20 +655,18 @@ from Asia, a quarter from Europe, and 12\% from North America. Labels are US EPA
 AQI scores between 1 and 530 spanning six bins: Good (0--50), Moderate
 (51--100), Unhealthy for Sensitive Groups (USG, 101--150), Unhealthy (151--200),
 Very Unhealthy (201--300), and Hazardous ($>$300). The US EPA AQI is a
-piecewise-linear mapping of 24-hour \pmtwofive{} concentration
-~\cite{epa2024aqi}, and we predict AQI directly because that is the scale shown
-to end users.
+piecewise-linear mapping of 24-hour \pmtwofive{}
+concentration~\cite{epa2024aqi}, and we predict AQI directly because that is the
+scale shown to end users.
 
-% [REVIEW][UNCLEAR] Was the train/test split (8,176 vs 2,920 images, zero station overlap) already provided by PM25Vision, or did you create it yourselves? Saying "dropped 18 images that overlapped with the test set" implies a pre-existing split, which is worth stating clearly. Also "notebook 1" (and notebooks 2–5 later) hasn't been introduced yet—a short pointer to the Appendix would help.
-Deterministic cleaning was implemented in notebook~1 and
-\texttt{src/data/cleaning.py}. Starting from 8,298 raw training rows covering
-8,194 unique images, we dropped 18 images that overlapped with the test set and
-collapsed multi-station duplicates using the median AQI. The cleaned splits
-contain 8,176 training images across 2,527 stations and 2,920 test images across
-729 stations, with zero station overlap. The four lowest categories each contain
-about 1,770 training images, whereas Very Unhealthy has 731 and Hazardous has
-only 355. Fig.~\ref{fig:dataset} plots the geographic distribution, where most
-test stations fall in the same cities as training stations except for 717 orange
+Starting from the pre split 8,298 raw training rows covering 8,194 unique
+images, we dropped 18 images that overlapped with the test set and collapsed
+multi-station duplicates using the median AQI. The cleaned splits contain 8,176
+training images across 2,527 stations and 2,920 test images across 729 stations,
+with zero station overlap. The four lowest categories each contain about 1,770
+training images, whereas Very Unhealthy has 731 and Hazardous has only 355.
+Fig.~\ref{fig:dataset} plots the geographic distribution, where most test
+stations fall in the same cities as training stations except for 717 orange
 points located more than 25~km from any training image. That distant subset
 skews cleaner and contains almost no Hazardous samples.
 
@@ -667,36 +685,32 @@ skews cleaner and contains almost no Hazardous samples.
 
 % [REVIEW][SIMPLIFY] "StratifiedGroupKFold stratified by AQI category and grouped by station or by 25 km spatial clusters (single-linkage on Haversine distance)" is pretty packed. Which models used station grouping vs 25 km clusters? A simpler gloss like "grouping stations within 25 km of each other into the same fold" would be much easier to follow.
 Because fixed cameras and dense urban clusters cause random splits to leak
-location information, all model selection used five-fold
-\texttt{StratifiedGroupKFold} stratified by AQI category and grouped by station
-or by 25~km spatial clusters (single-linkage on Haversine distance). Training
-epoch budgets for all neural models were fixed from cross-validation. Each final
-model was then trained once on all 8,176 training images and its \emph{last}
-epoch was evaluated a single time on the test set, with no test feedback used
-for tuning or selection.
+location information, all model are trained using five-fold
+\texttt{StratifiedGroupKFold} stratified by AQI category grouping stations
+within 25 km of each other into the same fold. Training epoch budgets for all
+neural models were fixed from cross-validation. Each final model was then
+trained once on all 8,176 training images and its \emph{last} epoch was
+evaluated a single time on the test set, with no test feedback used for tuning
+or selection.
 
 We report metrics on both the full test set (2,920 photos, 729 stations) and
 \texttt{test\_gt25km} (717 photos, 205 stations more than 25~km from any
 training photo). Since three-quarters of test images lie within 25~km of
 training data, \texttt{test\_gt25km} measures genuine out-of-region
 generalisation. Regression accuracy is scored with mean absolute error (MAE) in
-AQI points, RMSE, $R^2$, and Spearman rank correlation; categorical performance
-is scored with six-class accuracy, accuracy within one category ($\pm$1 Acc),
-macro-F1, and tail MAE for
-AQI$>$200. % [PEER REVIEW - TOO COMPLEX / SIMPLIFY FOR CLASSMATES]:
-% [REVIEW][SIMPLIFY] "station-level cluster bootstrap with 1,000 resamples with replacement" and "paired station bootstrap" might lose classmates who haven't done cluster resampling. Simpler version: "Because photos from the same station are correlated, we compute 95% confidence intervals by resampling whole stations (rather than individual photos) 1,000 times, and compare models on the exact same resampled station sets." Also spell out RMSE above.
-Because images from the same station are correlated, 95\% confidence intervals
-come from a station-level cluster bootstrap with 1,000 resamples with
-replacement, and model differences use a \emph{paired} station bootstrap on
-identical resamples.
+AQI points, root mean square error (RMSE), $R^2$, and Spearman rank correlation;
+categorical performance is scored with six-class accuracy, accuracy within one
+category ($\pm$1 Acc), macro-F1, and tail MAE for AQI$>$200. Because images from
+the same station are correlated, we compute 95\% confidence intervals by
+resampling whole stations (rather than individual photos) 1,000 times, and
+compare models on the exact same resampled station sets.
 
 \subsection{Handcrafted haze filters}
 
 % [REVIEW][UNCLEAR] Eq.~\eqref{eq:scatter} is referenced again here, but that equation is missing from the report! Also in the equations below, $\epsilon$ isn't explained (small constant to avoid dividing by zero) and $I^b$ isn't explicitly named as the blue channel.
 Before training neural networks, we tested simple image-processing filters
-motivated by Eq.~\eqref{eq:scatter} (notebook~2). On images resized to
-256$\times$192 with RGB channels $I^c \in[0,1]$, we computed six pixel-wise
-maps:
+motivated by Eq.~\eqref{eq:scatter}. On images resized to 256$\times$192 with
+RGB channels $I^c \in[0,1]$, we computed six pixel-wise maps:
 \begin{align}
   \text{dark channel: } D(x)   & = \min_{y \in \Omega_7(x)} \min_{c} I^c(y), \label{eq:dcp}        \\
   \text{saturation: } S(x)     & = \frac{\max_c I^c(x) - \min_c I^c(x)}{\max_c I^c(x) + \epsilon}, \\
@@ -707,14 +721,7 @@ maps:
 \end{align}
 where $Y$ is luminance, $G_x$ and $G_y$ are Sobel kernels, and $\Omega_7(x)$ is
 a $7 \times 7$ patch. Haze increases the dark channel and brightness while
-reducing saturation, edge magnitude, and local contrast. Since optical path
-length grows towards the horizon, each map was summarised across three
-horizontal bands (top, middle, bottom) by its mean and 10th and 90th
-% [REVIEW][UNCLEAR] Why do we have two separate handcrafted feature sets (54 band features from notebook 2 and 18 stats from haze_features.py)? It wasn't clear why both were needed or how they relate to each other.
-percentiles, yielding 54 features per photo. A separate PyTorch module
-(\texttt{src/features/haze\_features.py}) extracts 18 physics-oriented summary
-statistics (mean and standard deviation of saturation, gradient, and dark
-channel across the full image, top band, and bottom band).
+reducing saturation, edge magnitude, and local contrast.
 
 Fig.~\ref{fig:filters} illustrates the ambiguity of raw haze cues. The overcast
 scene at the top looks hazy across all six filter maps despite an AQI of 9,
@@ -1424,21 +1431,6 @@ We evaluate our candidate models against the target device from
 Section~\ref{sec:mobile}, a CPU-only octa-core smartphone with at least 3\,GB of
 RAM running Android~11 or recent iOS, estimated to cover roughly 80\% of
 camera-phone users (Fig.~\ref{fig:devices}).
-
-\begin{figure*}[!t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/final_devices.png}
-  \caption{
-    (a) Share of Google Play devices running each Android version or newer,
-    October 2026 ~\cite{heise2026android}; LiteRT's CPU path runs on
-    Android~8.1+. (b) RAM of phones tested with AnTuTu in Q2 2026
-    ~\cite{antutu2026ram}, a sample biased towards new phones. (c) Memory each
-    model needs (fp16 weights plus the activation upper bound) against the
-    minimum app heap Android guarantees ~\cite{android16cdd} and the app limit
-    on a 4\,GB phone ~\cite{android2026memorylimiter}.
-  }
-  \label{fig:devices}
-\end{figure*}
 
 Memory does not constrain any model in our benchmark. Fusion R1 requires at most
 28\,MB total (3.85\,MB for fp16 weights plus our 24.4\,MB activation upper
