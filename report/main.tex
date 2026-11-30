@@ -111,15 +111,15 @@ Existing image-based approaches commonly rely on server-side models or evaluate
 on images from a single stationary camera, which
 \cite{bylerLocationGeneralizabilityImageBased2025,
 nathvaniHereNowEvaluating2023} show inflates reported accuracy compared to
-unseen locations. Here we focus on lightweight models that run
-completely offline on mainstream smartphones and estimate the US EPA Air Quality
-Index (AQI) from a single street-level photograph captured anywhere. Running
-locally keeps the photographs and GPS coordinates on the device, works where
-mobile data is unavailable or expensive, avoids server round-trip latency, and
-removes per-query operating costs. As a comparison point, general-purpose
-frontier multimodal models such as Claude and Gemini can also inspect a photo
-alongside location and date context, so we measure their zero-shot accuracy
-directly to quantify the trade-off between cloud and on-device inference.
+unseen locations. Here we focus on lightweight models that run completely
+offline on mainstream smartphones and estimate the US EPA Air Quality Index
+(AQI) from a single street-level photograph captured anywhere. Running locally
+keeps the photographs and GPS coordinates on the device, works where mobile data
+is unavailable or expensive, avoids server round-trip latency, and removes
+per-query operating costs. As a comparison point, general-purpose frontier
+multimodal models such as Claude and Gemini can also inspect a photo alongside
+location and date context, so we measure their zero-shot accuracy directly to
+quantify the trade-off between cloud and on-device inference.
 
 We investigate four research questions:
 \begin{itemize}
@@ -288,11 +288,11 @@ world?
   \item \textbf{Foundation Models and Geolocation:} Byler et
         al.~\cite{bylerLocationGeneralizabilityImageBased2025} documented
         performance collapse across 140,560 images from 15 US national parks
-        (whose AQI labels are based primarily on O$_3$ rather than \pmtwofive{}):
-        baseline ResNet101 models collapsed to 49.8\% on unseen parks (and 0\%
-        on unhealthy air). Incorporating geolocation foundation models
-        (GeoCLIP and SatCLIP) improved overall unseen-park accuracy (to 60.6\%),
-        though Unhealthy-category accuracy remained 0\%.
+        (whose AQI labels are based primarily on O$_3$ rather than
+        \pmtwofive{}): baseline ResNet101 models collapsed to 49.8\% on unseen
+        parks (and 0\% on unhealthy air). Incorporating geolocation foundation
+        models (GeoCLIP and SatCLIP) improved overall unseen-park accuracy (to
+        60.6\%), though Unhealthy-category accuracy remained 0\%.
   \item \textbf{Prototypes and Feature Alignment:} Mohan et
         al.~\cite{mohanDeepLearningBasedPM252025} addressed skewed, imbalanced
         \pmtwofive{} distributions across three New Delhi locations by
@@ -481,9 +481,9 @@ datasets.
 
 Worldwide, 84\% of people aged ten and over own a mobile
 phone~\cite{itu2026facts}, and 4.8 billion use their own mobile device for
-mobile internet~\cite{gsma2026somic}. Smartphones account for 7.41 of the 8.83 billion
-active mobile subscriptions~\cite{ericsson2025mobility}, split roughly into one
-quarter iOS and three quarters Android~\cite{counterpoint2026installed,
+mobile internet~\cite{gsma2026somic}. Smartphones account for 7.41 of the 8.83
+billion active mobile subscriptions~\cite{ericsson2025mobility}, split roughly
+into one quarter iOS and three quarters Android~\cite{counterpoint2026installed,
 statcounter2026os}. Virtually all of these devices carry a camera, and new
 models commonly include 50-megapixel main sensors~\cite{omdia2025cameras,
 counterpoint2024camera} that bin pixels into 12-megapixel outputs. Software
@@ -956,15 +956,10 @@ JSON on the first try.
 \section{Results}
 \label{sec:results}
 
-All models in this section were trained and evaluated under the shared protocol
-from Section~\ref{sec:data}, and the saved checkpoints were then reused for the
-frontier comparison, distance breakdown, occlusion, and on-device footprint
-checks (full reproduction instructions are in the Appendix). Six of these
-architectures had also been trained in earlier standalone runs under the same
-settings; our unified final runs reproduced five of the six within 1~AQI point
-of their earlier test MAE, while the Metadata MLP diverged (discussed below in
-Section~\ref{sec:results}-C; the metadata-off check of Fusion R1 also shifted by
-3.0 points).
+All models were trained and evaluated under the shared protocol from
+Section~\ref{sec:data}; the saved checkpoints were reused for the frontier
+comparison, distance breakdown, occlusion, and on-device footprint checks
+(reproduction steps are in the Appendix).
 
 \begin{table*}[!t]
   \centering
@@ -1001,33 +996,26 @@ Section~\ref{sec:results}-C; the metadata-off check of Fusion R1 also shifted by
 \subsection{Overall accuracy (RQ1)}
 
 On the full test set (Table~\ref{tab:main}, Fig.~\ref{fig:mae}), Fusion R1
-reaches the lowest MAE at 35.6 ($R^2 = 0.60$), compared with 63.6 for the
-constant median. It assigns 46\% of test photos to the exact EPA category and
-90\% within one category.
+achieves the lowest MAE at 35.6 ($R^2 = 0.60$) versus 63.6 for the constant
+median, classifying 46\% of photos into the exact EPA category and 90\% within
+one category.
 
-Comparing across model families separates the effect of each design choice.
-Linear models on handcrafted haze filters explain very little variance ($R^2$
-between 0.04 and 0.18), matching the overcast-vs-haze ambiguity in
-Fig.~\ref{fig:filters}. Training CNN layers directly on those filter maps lowers
-MAE to 51.4 for HazeCNN and 45.1 for ResSE, while ImageNet pretraining pushes
-MobileNetV3-S down to 41.8 at 17 to 54 times fewer FLOPs
-(Table~\ref{tab:footprint}). Adding PFRML's prototype branch hurts regression:
-PFRML full lands at 44.1, worse than the plain MobileNetV3-S backbone underneath
-it, and its outputs cluster into horizontal bands around discrete prototype
-levels in Fig.~\ref{fig:predtrue}. Because the joint loss weights six-class
-classification twice as heavily as regression
-($\mathcal{L}_{\mathrm{CE}} + 0.5\,\mathcal{L}_{\mathrm{MSE}}$) and passes the
-weighted class prototype into the regression head, confident class predictions
-pull the output toward six fixed category levels instead of letting it vary
-smoothly within each bin. Incorporating location and month metadata produces the
-largest single improvement among the image networks, reducing MAE by 6.1 points
-from MobileNetV3-S to Fusion R1.
+Model families isolate each design choice. Linear models on handcrafted haze
+filters explain little variance ($R^2 = 0.04$--$0.18$), reflecting the
+overcast-vs-haze ambiguity in Fig.~\ref{fig:filters}. Training CNNs on those
+maps lowers MAE to 51.4 (HazeCNN) and 45.1 (ResSE), while ImageNet pretraining
+reduces MobileNetV3-S to 41.8 at 17--54$\times$ fewer FLOPs
+(Table~\ref{tab:footprint}). PFRML's prototype branch hurts regression (44.1
+MAE), pulling predictions into discrete horizontal bands
+(Fig.~\ref{fig:predtrue}) because its joint loss weights six-class
+classification twice as heavily as regression and feeds the weighted class
+prototype into the regression head. Adding GPS and month metadata yields the
+largest visual-model gain, cutting MAE by 6.1 points from MobileNetV3-S to
+Fusion R1.
 
-Fig.~\ref{fig:scorecard} summarises every model across accuracy and footprint
-metrics, and Fig.~\ref{fig:predtrue} displays predicted against true AQI. The
-median and Ridge baselines stay compressed near the global mean, the
-from-scratch CNNs begin tracking the diagonal, and the pretrained models track
-it up to roughly AQI~200 before flattening out at higher pollution levels.
+Fig.~\ref{fig:scorecard} summarises accuracy and footprint across all models,
+and Fig.~\ref{fig:predtrue} shows that pretrained models track the diagonal up
+to roughly AQI~200 before flattening at severe pollution levels.
 
 \begin{figure*}[!t]
   \centering
@@ -1066,35 +1054,26 @@ it up to roughly AQI~200 before flattening out at higher pollution levels.
 
 \subsection{Unseen regions and the metadata shortcut (RQ2)}
 
-Despite seeing no pixels, Metadata MLP achieves 36.8 MAE on the full test set,
-just 1.2 points behind Fusion R1. Because pollution varies strongly by region
-and season and three-quarters of test images lie within 25~km of a training
-photo, predicting typical local AQI for that month works well near seen
-stations. Outside 25~km, however, Metadata MLP degrades to 48.6 MAE with
-$R^2 = -0.05$, worse than a constant predictor, whereas Fusion R1 holds 39.3
-($R^2 = 0.38$) and image-only MobileNetV3-S reaches 39.2. Zeroing the metadata
-input inside the trained Fusion R1 shows a similar pattern, adding 8.9 MAE on
-the full test set compared with 4.5 beyond 25~km. However, because Fusion R1 was
-trained without metadata dropout, zeroing $m$ feeds the main head an all-zero
-vector it never saw during training, so that jump mixes true coordinate reliance
-with an unexpected zero input. A cleaner check is Fusion R1's built-in
-image-only auxiliary head (which was trained without metadata): across three
-seeds it averages 42.2 MAE on the full test set versus 35.4 for the main head,
-showing a 6.8-point benefit from metadata overall.
+Without seeing pixels, Metadata MLP reaches 36.8 MAE on the full test set, just
+1.2 points behind Fusion R1, because three-quarters of test photos lie within
+25~km of a training station where local seasonal AQI is predictable. Beyond
+25~km, Metadata MLP degrades to 48.6 MAE ($R^2 = -0.05$, worse than a constant
+predictor), whereas Fusion R1 holds 39.3 ($R^2 = 0.38$) and image-only
+MobileNetV3-S reaches 39.2. Zeroing $m$ in Fusion R1 adds 8.9 MAE overall (4.5
+beyond 25~km), though this partly reflects an unseen all-zero input. A cleaner
+test is Fusion R1's built-in image-only auxiliary head, which averages 42.2 MAE
+across three seeds versus 35.4 for the main head---a 6.8-point metadata gain
+overall.
 
-Breaking error down by distance to the nearest training photo
-(Fig.~\ref{fig:distance}a) makes this transition clearer. Within 25~km, Metadata
-MLP matches Fusion R1. Beyond 100~km its error jumps to 60.7 (100--500~km), and
-the image-only MobileNetV3-S overtakes Fusion R1 with 30.4 MAE at 100--500~km
-and 27.3 beyond 500~km, compared with 37.8 and 44.2 for Fusion R1. MobileNetV3-S
-gets lower MAE in those distant bins mainly because far-away regions skew
-cleaner with lower AQI values and therefore smaller absolute errors
-(Section~\ref{sec:data}, Fig.~\ref{fig:dataset}b); even so, the rising error for
-Fusion R1 across those 166 and 53 distant photos shows that far from training
-stations the learned location patterns pull it off target. Regional breakdowns
-(Fig.~\ref{fig:distance}b) reflect the same distribution: MobileNetV3-S leads in
-Africa and North America where training coverage is sparse, while metadata helps
-in densely covered Europe and Asia.
+Distance breakdowns (Fig.~\ref{fig:distance}a) show Metadata MLP matching Fusion
+R1 within 25~km but jumping to 60.7 MAE at 100--500~km. Beyond 100~km,
+MobileNetV3-S overtakes Fusion R1 (30.4 vs.\ 37.8 at 100--500~km; 27.3 vs.\
+44.2 beyond 500~km). Although distant regions skew cleaner
+(Fig.~\ref{fig:dataset}b), Fusion R1's rising error across those 166 and 53
+photos shows that learned location priors hurt far from training sites.
+Regionally (Fig.~\ref{fig:distance}b), MobileNetV3-S leads in sparsely covered
+Africa and North America, while metadata helps in densely covered Europe and
+Asia.
 
 \begin{figure*}[!t]
   \centering
@@ -1107,17 +1086,12 @@ in densely covered Europe and Asia.
   \label{fig:distance}
 \end{figure*}
 
-Because Fusion R1 already carries that image-only auxiliary head, an app can
-handle distant regions without shipping a second model. Across three training
-seeds, the auxiliary head matches standalone MobileNetV3-S overall (42.2 MAE)
-and drops to 32.4 beyond 100~km, where the main head averages 40.0
-(Fig.~\ref{fig:heads}); by contrast, zeroing metadata into the main head ranges
-from 44.6 to 55.0 across seeds. Switching from the main head to the auxiliary
-head beyond roughly 100~km (by checking the photo's GPS against the bundled
-training station coordinates, see Section~\ref{sec:deploy}) therefore offers a
-zero-cost way to avoid relying on learned location patterns far from any
-training station, though the 100~km threshold was observed on the test set and
-needs verification on held-out validation data before deployment.
+Fusion R1's auxiliary head avoids shipping a second model for distant regions:
+across three seeds it matches MobileNetV3-S overall (42.2 MAE) and drops to 32.4
+beyond 100~km versus 40.0 for the main head (Fig.~\ref{fig:heads}; zeroing
+metadata ranges from 44.6 to 55.0). Switching to the auxiliary head beyond
+roughly 100~km offers a zero-cost fallback once that threshold is validated on
+held-out data (Section~\ref{sec:deploy}).
 
 \begin{figure*}[!t]
   \centering
@@ -1154,11 +1128,10 @@ needs verification on held-out validation data before deployment.
   \end{tabular}
 \end{table}
 
-In paired station-bootstrap tests (Table~\ref{tab:paired} and
-Fig.~\ref{fig:paired}), no model significantly outperforms Fusion R1 on either
-evaluation split. Fusion R1 significantly beats Metadata MLP beyond 25~km and
-significantly beats MobileNetV3-S on the full test set, with the other two
-paired comparisons statistically indistinguishable.
+In paired station-bootstrap tests (Table~\ref{tab:paired},
+Fig.~\ref{fig:paired}), no model significantly beats Fusion R1 on either split;
+Fusion R1 significantly outperforms Metadata MLP beyond 25~km and MobileNetV3-S
+on the full test set.
 
 \begin{figure*}[!t]
   \centering
@@ -1173,22 +1146,15 @@ paired comparisons statistically indistinguishable.
 
 \subsection{Run-to-run variation}
 
-In an earlier standalone run under the same settings, Metadata MLP scored 40.3
-MAE, whereas across five final reruns it landed tightly between 35.8 and 37.4.
-Both used the exact same model, data splits, and settings (40 epochs, MSE loss,
-AdamW with learning rate $10^{-3}$, batch size 32), so no preprocessing or
-hyperparameter changed; because PyTorch on Apple MPS is not bit-exact across
-runs, that single earlier run likely settled into a worse local minimum. To
-check how much results move across runs, we retrained the top three models
-across multiple seeds (Fig.~\ref{fig:seeds}). Fusion R1 varies very little:
-$35.4 \pm 0.3$ on the full test set and $39.2 \pm 0.2$ beyond 25~km across three
-seeds. MobileNetV3-S shows wider variance ($42.3 \pm 0.5$ full, $41.4 \pm 2.0$
-beyond 25~km), meaning its single-run tie with Fusion R1 beyond 25~km in
-Table~\ref{tab:main} reflected a favourable seed. Metadata MLP averages
-$36.6 \pm 0.6$ full and $47.2 \pm 1.0$ beyond 25~km across five seeds. Averaging
-predictions across seeds leaves every paired conclusion in
-Table~\ref{tab:paired} unchanged, while showing that single-run MAE gaps smaller
-than roughly 2 points should be treated as noise on this benchmark.
+Retraining the top three models across multiple random seeds
+(Fig.~\ref{fig:seeds}) shows low variance for Fusion R1 ($35.4 \pm 0.3$ full,
+$39.2 \pm 0.2$ beyond 25~km across three seeds). MobileNetV3-S varies more
+($42.3 \pm 0.5$ full, $41.4 \pm 2.0$ beyond 25~km), indicating that its
+single-run tie with Fusion R1 beyond 25~km in Table~\ref{tab:main} reflected a
+favourable seed. Metadata MLP averages $36.6 \pm 0.6$ full and $47.2 \pm 1.0$
+beyond 25~km across five seeds. Seed-averaging leaves all paired conclusions in
+Table~\ref{tab:paired} unchanged, while showing that single-run MAE gaps under
+roughly 2 points are within run-to-run noise.
 
 \begin{figure*}[!t]
   \centering
@@ -1237,19 +1203,15 @@ bands while understating extreme pollution events.
 
 \subsection{Frontier models versus offline models (RQ3)}
 
-Table~\ref{tab:frontier} and Fig.~\ref{fig:frontiermae} compare all four
-frontier agent configurations against our offline models on the shared 200-photo
-sample. When supplied with photo, GPS, and month, Claude Opus 5.5 reaches 28.9
-MAE and Gemini 4 Argon reaches 29.7, compared with 31.9 for Fusion R1 on the
-same subset (lower than 35.6 on the full test set simply because of which 200
-photos were sampled). Neither gap reaches statistical significance ($-3.1$, CI
+Table~\ref{tab:frontier} and Fig.~\ref{fig:frontiermae} compare the frontier
+agents and offline models on the shared 200-photo sample. With photo, GPS, and
+month, Claude Opus 5.5 reaches 28.9 MAE and Gemini 4 Argon reaches 29.7 versus
+31.9 for Fusion R1. Neither gap is statistically significant ($-3.1$, CI
 [$-8.4$, 2.0] for Claude; $-2.2$, CI [$-7.9$, 3.3] for Gemini), though both
-agents post the highest Spearman rank correlation (0.86) and exact bin accuracy
-(55\% and 53\%). Using the image alone, Claude (32.6) essentially matches Fusion
-R1 and achieves a lower MAE than MobileNetV3-S (37.1), though the 95\%
-confidence interval for that difference just crosses zero ($-4.5$, CI [$-11.2$,
-0.8]), so it is not quite statistically significant; photo-only Gemini (40.1)
-trails Fusion R1 significantly.
+agents lead in Spearman correlation (0.86) and exact bin accuracy (55\% and
+53\%). Photo-only Claude (32.6) matches Fusion R1 and edges out MobileNetV3-S
+(37.1, non-significantly: $-4.5$, CI [$-11.2$, 0.8]), while photo-only Gemini
+(40.1) trails Fusion R1 significantly.
 
 \begin{table*}[!t]
   \centering
@@ -1292,30 +1254,22 @@ trails Fusion R1 significantly.
   \label{fig:frontiermae}
 \end{figure}
 
-Location metadata benefits the frontier agents just as strongly as it benefits
-Fusion R1, cutting Claude's MAE by 3.7 (CI [0.3, 7.1]) and Gemini's by 10.3 (CI
-[6.3, 14.0]). Their short written explanations reveal a similar mechanism: even
-without coordinates, Claude frequently infers the country or region from
-architecture, signage, and vegetation (e.g., ``Japanese urban street, typically
-low PM2.5'', ``a winter afternoon in southern Taiwan'', ``Looks like smog in a
-North Indian city in winter''). When given coordinates, both agents cite
-regional climatology explicitly, such as ``near Anand Vihar in East Delhi, where
-January PM2.5 is typically very high''. Effectively, both agents combine visual
-haze cues with a geographic prior drawn from pretraining world knowledge instead
-of 8,176 labelled photos. On the 39 unseen-region images in this sample, the
-metadata-enabled agents score 30.5 and 33.3 versus 39.7 for Fusion R1, though
-the small sample yields wide intervals ($-9.3$, CI [$-30.7$, 6.4] for Claude)
-that prevent any firm conclusion.
+Metadata cuts Claude's MAE by 3.7 (CI [0.3, 7.1]) and Gemini's by 10.3 (CI [6.3,
+14.0]). Their rationales show why: even without coordinates, Claude infers
+regions from street cues (e.g., ``Japanese urban street, typically low PM2.5''),
+and with coordinates both agents invoke regional climatology (e.g., East Delhi
+in January), pairing visual haze with pretrained geographic priors. On the 39
+unseen-region photos, the metadata-enabled agents score 30.5 and 33.3 versus
+39.7 for Fusion R1, but wide intervals ($-9.3$, CI [$-30.7$, 6.4] for Claude)
+preclude firm conclusions.
 
-Across all four frontier settings, predictions exhibit a consistent negative
-bias of 15 to 33 AQI points on average, understating high-pollution photos more
-severely than our trained networks (Fig.~\ref{fig:frontierextra}a,
+All four frontier configurations under-predict by 15--33 AQI points on average,
+especially at high pollution (Fig.~\ref{fig:frontierextra}a,
 Fig.~\ref{fig:frontierscatter}, Fig.~\ref{fig:frontiersamples}). Claude and
-Gemini correlate more tightly with each other ($\rho = 0.93$,
-Fig.~\ref{fig:frontierextra}c) than either does with ground truth (0.80 and
-0.79), pointing to shared visual heuristics. Higher self-reported confidence
-does correspond to lower MAE, although Gemini assigns consistently higher
-confidence values than Claude at comparable error levels
+Gemini agree more closely with each other ($\rho = 0.93$,
+Fig.~\ref{fig:frontierextra}c) than with ground truth (0.80 and 0.79),
+suggesting shared visual heuristics. Higher self-reported confidence tracks
+lower MAE, though Gemini reports higher confidence than Claude at similar error
 (Fig.~\ref{fig:frontierextra}b).
 
 \begin{figure*}[!t]
@@ -1351,13 +1305,10 @@ confidence values than Claude at comparable error levels
   \label{fig:frontiersamples}
 \end{figure*}
 
-In operational terms, the gap between cloud and local execution is large: median
-latency was 6.7\,s for Claude and 16.2\,s for Gemini, requiring an active
-connection, uploading the image and GPS coordinates to external servers, and
-paying per request, whereas Fusion R1 runs in 11.5\,ms on a single laptop CPU
-core. Since frontier agents already match our offline accuracy, the practical
-value of local inference lies in privacy, offline availability, low latency, and
-zero marginal cost.
+Operationally, cloud inference took 6.7\,s (Claude) and 16.2\,s (Gemini) per
+photo versus 11.5\,ms for Fusion R1 on one laptop CPU core. Since accuracy is
+statistically comparable, local inference's main advantages are privacy, offline
+operation, low latency, and zero per-query cost.
 
 \subsection{On-device footprint}
 
@@ -1445,34 +1396,23 @@ whereas open overcast sky (Fig.~\ref{fig:filters}) is ambiguous on its own.
 
 \subsection{Learned kernels and feature maps}
 
-Fig.~\ref{fig:kernels}a compares Fusion R1's sixteen first-layer kernels with
-the ImageNet weights it started from. Training on PM25Vision changed them very
-little: the median kernel moved by 2.5\% of its norm (at most 14\%), and every
-kernel keeps a cosine similarity of at least 0.99 with its starting point; the
-plain MobileNetV3-S changed by a similar amount (median 2.7\%). The network
-therefore keeps ImageNet's general colour and edge detectors and adapts to haze
-in its deeper layers.
+Fusion R1's sixteen first-layer kernels barely shift from their ImageNet
+initialisation (median norm change 2.5\%, max 14\%, cosine similarity
+$\ge 0.99$; MobileNetV3-S median 2.7\%, Fig.~\ref{fig:kernels}a), showing that
+haze adaptation occurs in deeper layers.
 
-The from-scratch CNNs learn their first layer from random weights and receive
-the five haze maps of Section~\ref{sec:data}-C as extra input channels
-(Fig.~\ref{fig:kernels}b). To compare channels with different value ranges, we
-multiply each channel's mean absolute first-layer weight by its standard
-deviation over 400 training photos. By this measure, HazeCNN puts 63\% of its
-first-layer reliance on the haze maps and 37\% on the raw colours, and ResSE
-61\% and 39\% (Fig.~\ref{fig:kernels}c). Edge strength is the most used single
-input in both models (34\% and 23\%), while local contrast is barely used (3\%
-and 4\%), although the two had almost the same correlation with AQI in
-Section~\ref{sec:data}-C.
+For the from-scratch CNNs, weighting each input channel's mean absolute
+first-layer weight by its standard deviation over 400 training photos shows 63\%
+reliance on the five haze maps for HazeCNN and 61\% for ResSE
+(Fig.~\ref{fig:kernels}b--c). Edge strength dominates (34\% and 23\%), whereas
+local contrast contributes only 3\%--4\% despite a similar AQI correlation
+(Section~\ref{sec:data}-C).
 
-The activations in Fig.~\ref{fig:arch3d} show early layers responding to edges
-and small bright objects, such as the traffic lights in that photo, and later
-layers to large regions of the scene. Averaged over all 2,920 test photos,
-however, the fused $14 \times 14$ map is almost equally strong in the top,
-middle, and bottom thirds of the image (35\%, 33\%, and 33\% of its mean
-activation), for clean (AQI $\le 50$) and polluted (AQI $> 200$) photos alike.
-Strong activation therefore does not show where the model looks for haze; the
-occlusion test above, which measures how the prediction changes, is the better
-guide.
+Finally, while early activations highlight local edges and later ones broader
+regions (Fig.~\ref{fig:arch3d}), mean fused $14 \times 14$ activation across all
+2,920 test photos is nearly uniform across image thirds (35\%, 33\%, 33\%) for
+both clean and polluted scenes, making occlusion a better indicator of haze
+sensitivity than raw activation magnitude.
 
 \begin{figure*}[!t]
   \centering
@@ -1616,16 +1556,18 @@ intelligence in student work, we declare the following:
         conversational chat and coding-agent interfaces).
   \item \textbf{Purpose and scope:} Generative AI tools were used to assist with
         software implementation (writing and refactoring Python/PyTorch
-        training, evaluation, and plotting code) and to help summarize concepts
+        training, evaluation, and plotting code), to help summarize concepts
         from research papers that we independently identified and selected for
-        this project. Claude and Gemini are also evaluated zero-shot as external
+        this project, and to assist in drafting and polishing the report text.
+        Claude and Gemini are also evaluated zero-shot as external
         vision-language baselines in Section~\ref{sec:results}.
   \item \textbf{Academic responsibility:} All literature selection, problem
         formulation, experimental design, architectural choices, evaluation
         protocols, data analysis, and scientific conclusions were decided and
-        carried out by the authors. All AI-assisted code and summaries were
-        critically verified against the primary literature and empirical test
-        results, and the authors take full responsibility for the final work.
+        carried out by the authors. All AI-assisted code, text, and summaries
+        were critically verified against the primary literature and empirical
+        test results, and the authors take full responsibility for the final
+        work.
 \end{itemize}
 
 \bibliographystyle{IEEEtran}
@@ -1788,7 +1730,6 @@ def assign_spatial_clusters(df, thresh_km=25.0):
     return df["station_id"].map(cmap)
 \end{lstlisting}
 
-\newpage
 \noindent Dimension Consistency Module and Light Transformer
 (\texttt{src/models/dcm.py}, simplified):
 \begin{lstlisting}[language=Python]
