@@ -154,32 +154,31 @@ This section reviews the main approaches explored in recent literature.
 
 \subsection{Physics of Light}
 
-% [REVIEW][GRAMMAR] "the basic of all" -> "the basics" (or "the starting point"), and add a comma after "ambient light". Also "We begin with the basic of all" sounds much more casual than Section I; try "We start with how light interacts with the atmosphere."
-We begin with the basic of all, the physics of how light interacts with the
-atmosphere. Light absorption and scattering in the atmosphere are governed by
-the Beer-Lambert law and Koschmieder's visibility model. Airborne aerosols/smog
-absorb and scatter ambient light reducing the contrast, washing out colour
-saturation and blurring distant objects. Early research built systems around
-handcrafted optical descriptors and Image Quality Assessment metrics.
+We started with the physics how light interacts with the atmosphere. Light
+absorption and scattering in the atmosphere are governed by the Beer-Lambert law
+and Koschmieder's visibility model. Airborne aerosols/smog absorb and scatter
+ambient light reducing the contrast, washing out colour saturation and blurring
+distant objects. Early research built systems around handcrafted optical
+descriptors and Image Quality Assessment metrics.
 
 \begin{itemize}
-  % [REVIEW][STYLE] Hyphenation is inconsistent ("Hand Crafted" here and "hand crafted" below vs "handcrafted" elsewhere; "Physics Informed" vs "Physics Guided"). Also HOG and SIFT aren't defined on first use, and "further, by applying" in the third bullet is a comma splice (try "further: by applying...").
-  \item \textbf{Hand Crafted Features:} As systematically reviewed by Marzagui
-        et al. (2024)~\cite{marzaguiReviewImageQuality2024}, early algorithms
-        tracked degradation using the Dark Channel Prior (DCP), transmission
-        matrices, structural similarity, and natural scene statistics.
-  \item \textbf{Texture Descriptors:} Yadav et al.
-        (2025)~\cite{yadavRoadsideTreeImageBased2025} explored roadside tree
+  \item \textbf{Handcrafted Features:} As systematically reviewed by Marzagui et
+        al.~\cite{marzaguiReviewImageQuality2024}, early algorithms tracked
+        degradation using the Dark Channel Prior (DCP), transmission matrices,
+        structural similarity, and natural scene statistics.
+  \item \textbf{Texture Descriptors:} Yadav et
+        al.~\cite{yadavRoadsideTreeImageBased2025} explored roadside tree
         imagery across Gurugram, India, discovering that while standard texture
-        descriptors like HOG and SIFT failed, calculating the physical
-        atmospheric extinction coefficient yielded a 68\% classification
-        accuracy.
-  \item \textbf{Physics Informed ML:} Chakraborty et al.
-        (2024)~\cite{chakrabortyCanImageTell2024} pushed optical modelling
-        further, by applying a Pyramid Fusion dehazing algorithm to create a
-        synthetic reference image, they computed the Structural Similarity Index
-        Measure (SSIM) across distant Regions of Interest (RoIs) at known
-        optical depths, reaching an $R^2$ of 0.93 with an Extra Trees Regressor.
+        descriptors like Histogram of Oriented Gradients (HOG) and
+        Scale-Invariant Feature Transform (SIFT) failed, calculating the
+        physical atmospheric extinction coefficient yielded a 68\%
+        classification accuracy.
+  \item \textbf{Physics-Informed ML:} Chakraborty et
+        al.~\cite{chakrabortyCanImageTell2024} pushed optical modelling further
+        by applying a Pyramid Fusion dehazing algorithm to create a synthetic
+        reference image, they computed the Structural Similarity Index Measure
+        (SSIM) across distant Regions of Interest (RoIs) at known optical
+        depths, reaching an $R^2$ of 0.93 with an Extra Trees Regressor.
 \end{itemize}
 
 However, handcrafted features remained brittle: they required fixed camera
@@ -188,36 +187,34 @@ humidity from industrial smog.
 
 \subsection{Deep Learning and Mobile Efficiency}
 
-% [REVIEW][GRAMMAR] Several fixes here: unnecessary caps ("Deep Learning"), informal phrasing ("got more effective"), missing plural/comma ("using CNN this"), redundant "Also, at the same time", and "in mobiles" -> "on mobile devices". Suggest: "As deep learning models became better at extracting visual cues directly from raw pixels with CNNs, they largely replaced handcrafted features while driving demand for lightweight mobile models."
-As the Deep Learning model got more effective in identifying the visual clues
-from the raw pixels using CNN this replaced the need for hand crafted features.
+As the deep learning model became more better at identifying the visual clues
+from the raw pixels using CNN, they replaced the need for hand crafted features.
 Also, at the same time there was a push for lightweight models that can be
-deployed in mobiles.
+deployed on mobile devices.
 
 \begin{itemize}
-  \item \textbf{Model Benchmarking:} Kaushal et al.
-        (2024)~\cite{kaushalEvaluationDeepLearning2024} demonstrated the
-        advantage of residual learning by showing that ResNet-50 reached 97.87\%
-        accuracy on Beijing outdoor imagery, outperforming VGG-19. Verma et al.
-        (2025)~\cite{vermaImagebasedAirPollution2025} evaluated a separable
-        Conv2D CNN against an HOG-LSTM architecture on 12,240 images across
-        India and Nepal, proving the CNN significantly outperformed temporal
-        feature extractors (96.49\% vs. 85.87\% accuracy).
-  % [REVIEW][UNCLEAR] Two things caught my eye: "Kumaar.B" looks like a name-formatting typo ("B. Kumaar"), and this says MDNet uses 4.8M parameters for 94.2% accuracy—but Section III says 7.7M for MDNet and 4.9M for MDNet-T! Which number is right?
+  \item \textbf{Model Benchmarking:} Kaushal et
+        al.~\cite{kaushalEvaluationDeepLearning2024} demonstrated the advantage
+        of residual learning by showing that ResNet-50 reached 97.87\% accuracy
+        on Beijing outdoor imagery, outperforming VGG-19. Verma et
+        al.~\cite{vermaImagebasedAirPollution2025} evaluated a separable Conv2D
+        CNN against an HOG-LSTM architecture on 12,240 images across India and
+        Nepal, proving the CNN significantly outperformed temporal feature
+        extractors (96.49\% vs. 85.87\% accuracy).
   \item \textbf{Lightweight Architectures:} Moving algorithms to mobile and
         Internet of Things (IoT) hardware requires lean neural footprints.
-        Kumaar.B and Deepak (2025)~\cite{kumaar.bImageBasedAir2025} found that
-        the lightweight MobileNetV2 (83.65\% accuracy) generalized better and
-        ran faster than the deeper ResNet152V2 (78.79\%). Wang et al.
-        (2024)~\cite{wangLightweightAirQuality2024} introduced MDNet, using
+        Kumaar.B and Deepak~\cite{kumaar.bImageBasedAir2025} found that the
+        lightweight MobileNetV2 (83.65\% accuracy) generalized better and ran
+        faster than the deeper ResNet152V2 (78.79\%). Wang et
+        al.~\cite{wangLightweightAirQuality2024} introduced MDNet, using
         multiscale dilated convolutions to expand the network's receptive field
         to capture sky haze while cutting parameters by 86.7\% (achieving 94.2\%
-        accuracy with only 4.8M parameters). Similarly, Zhang et al.
-        (2024)~\cite{zhangAirQualityLevel2024} enhanced ResNet18 with Inverted
+        accuracy with only 7.7 parameters). Similarly, Zhang et
+        al.~\cite{zhangAirQualityLevel2024} enhanced ResNet18 with Inverted
         Bottleneck blocks and ParNet channel attention, cutting parameter size
         by 21.68\% while boosting accuracy to 90.65\%.
-  \item \textbf{Generative Communication:} Vahdatpour et al.
-        (2025)~\cite{vahdatpourForecastingVisualizingAir2025} paired custom CNN
+  \item \textbf{Generative Communication:} Vahdatpour et
+        al.~\cite{vahdatpourForecastingVisualizingAir2025} paired custom CNN
         classifiers with vision-language models (BLIP-2) and diffusion
         generators, predicting EPA categories and generating synthetic
         counterfactual sky scenes to help the public visualize pollution risks.
@@ -225,35 +222,34 @@ deployed in mobiles.
 
 \subsection{Physics Guided Hybrids and Sensor Fusion}
 
-% [REVIEW][GRAMMAR] "models... memorises" -> "memorise", and "new generation of models emerged, fused... to" -> "a new generation of models emerged that fuse physics and environmental telemetry with deep backbones." Also "memorises physical features" right before "physics" is confusing—did you mean "background scenery or buildings"?
-The end-to-end vision models are black boxes that memorises physical features on
-the images instead of using haze features. To address this, new generation of
-models emerged, fused physics and environmental telemetry to the deep backbones.
+The end-to-end vision models are black boxes that memorises background scenery
+or buildings on the images instead of using haze features. To address this, a
+new generation of models emerged that fuse physics and environmental telemetry
+with deep backbones.
 
 \begin{itemize}
-  % [REVIEW][STYLE] HSV and GLCM aren't defined on first use, and "PM10, O3, CO, SO2, NO2" / "PM2.5" lack subscripts (unlike \pmtwofive{} elsewhere). Also "Multispectral Eyes in the Sky:" below sounds like a magazine/AI headline—maybe "Multispectral Drone Imagery:".
-  \item \textbf{Physics Guided Deep Models:} Doha et al.
-        (2026)~\cite{dohaDeepMultiTaskLearning2026} designed an attention-based
+  \item \textbf{Physics Guided Deep Models:} Doha et
+        al.~\cite{dohaDeepMultiTaskLearning2026} designed an attention-based
         fusion network combining ResNet50 visual embeddings with three classical
         physical descriptors (entropy, contrast, and dark-channel transmission),
-        achieving 95.2\% accuracy and an $R^2$ of 0.912. Razimi et al.
-        (2024)~\cite{razimiIntegratingDeepLearning2024a} demonstrated that
+        achieving 95.2\% accuracy and an $R^2$ of 0.912. Razimi et
+        al.~\cite{razimiIntegratingDeepLearning2024a} demonstrated that
         concatenating VGG16 deep features with classical HSV color moments and
         GLCM texture statistics improved classification to 93\% over unimodal
         baselines.
-  \item \textbf{Multimodal Sensor Integration:} Abdelsalam and Sayed
-        (2026)~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026} introduced
+  \item \textbf{Multimodal Sensor Integration:} Abdelsalam and
+        Sayed~\cite{abdelsalamSkyFuseNetCrossAttentionSwin2026} introduced
         SkyFuseNet, using a Swin Transformer with an attention-pooling neck to
         prioritize the sky while applying cross-attention to fuse image features
-        with concurrent ground-level chemical sensor telemetry (PM10, O3, CO,
-        SO2, NO2), achieving an $R^2$ of 0.9981. In Thailand and India, Kamble
-        et al. (2025)~\cite{kambleMobileImageDrivenPM252025} showed that pairing
-        smartphone images (especially High Dynamic Range) with weather variables
-        (temperature, humidity, wind) in an EfficientNet-BiLSTM improved
-        estimation by over 20\%.
-  \item \textbf{Multispectral Eyes in the Sky:} Recognizing that 3-channel RGB
-        cannot separate water vapor from soot, Lee and Moses Manova
-        (2025)~\cite{leeEnhancingPM25Detection2025} deployed a drone with a
+        with concurrent ground-level chemical sensor telemetry ($PM_{10}$,
+        $O_3$, CO, $SO_2$, $NO_2$), achieving an $R^2$ of 0.9981. In Thailand
+        and India, Kamble et al.~\cite{kambleMobileImageDrivenPM252025} showed
+        that pairing smartphone images (especially High Dynamic Range) with
+        weather variables (temperature, humidity, wind) in an
+        EfficientNet-BiLSTM improved estimation by over 20\%.
+  \item \textbf{Multispectral Drone Imagery:} Recognizing that 3-channel RGB
+        cannot separate water vapor from soot, Lee and Moses
+        Manova~\cite{leeEnhancingPM25Detection2025} deployed a drone with a
         5-band multispectral camera (capturing Near-Infrared and Red Edge bands)
         and a Double-Channel Ensemble Learning network (DCEL-PM2.5), using Mie
         scattering physics across non-visible spectra to estimate PM2.5
@@ -262,55 +258,54 @@ models emerged, fused physics and environmental telemetry to the deep backbones.
 
 \subsection{Spatial Generalization and Domain Adaptation}
 
-% [REVIEW][GRAMMAR] Multiple slips here: "All the research so far are" -> "Most studies so far are"; "one of the question" -> "one of the questions"; comma splice + missing question mark ("tackle, will..."); typo "if the have been" -> "if they are"; "street level" -> "street-level".
-All the research so far are fairly localised to a city or a county. When
+Most of the studies so far are fairly localised to a city or a county. When
 evaluated on unseen cities or parks, standard models frequently fail because
 they memorize city-specific architecture rather than atmospheric haze. This was
-one of the question we want to tackle, will the model perform better on unseen
-cities if the have been trained on a dataset of street level images from all
-over the world.
+one of the questions we want to tackle. Will the model perform better on unseen
+cities? If they are trained on a dataset of street-level images from all over
+the world.
 
 \begin{itemize}
-  % [REVIEW][UNCLEAR] In the fourth bullet, did Mohan et al. really combine (ensemble) 125 pre-trained CNN backbones, or did they compare/benchmark 125? Also "The Reality Check:" feels a bit dramatic/AI-styled—maybe "Cross-Location Accuracy Drops:".
-  \item \textbf{The Reality Check:} In Accra, Ghana, Nathvani et al.
-        (2023)~\cite{nathvaniHereNowEvaluating2023} analysed 1.6 million
+  \item \textbf{The Reality Check:} In Accra, Ghana, Nathvani et
+        al.~\cite{nathvaniHereNowEvaluating2023} analysed 1.6 million
         street-level images with ResNeXt-101 and Gradient Boosting models. While
         same-site accuracy reached 70\%-90\%, accuracy dropped to 7\%-20\% on
         unseen locations.
-  \item \textbf{Scenery Subtraction:} Han et al.
-        (2025)~\cite{hanSmartCamAirDetectContrastiveApproach2025} tackled this
-        in Hong Kong with SmartCamAirDetect (ContraEst). By synthesizing and
+  \item \textbf{Scenery Subtraction:} Han et
+        al.~\cite{hanSmartCamAirDetectContrastiveApproach2025} tackled this in
+        Hong Kong with SmartCamAirDetect (ContraEst). By synthesizing and
         subtracting static background scenery via temporal median filtering,
         their contrastive model stripped out permanent buildings and focused on
         haze differentials, reducing error by 11.6\% to 14.2\%.
-  \item \textbf{Foundation Models and Geolocation:} Byler et al.
-        (2025)~\cite{bylerLocationGeneralizabilityImageBased2025} documented
+  \item \textbf{Foundation Models and Geolocation:} Byler et
+        al.~\cite{bylerLocationGeneralizabilityImageBased2025} documented
         performance collapse across 140,560 images from 15 US national parks:
         baseline ResNet101 models collapsed to 49.8\% on unseen parks (and 0\%
         on unhealthy air). By incorporating geolocation foundation models
         (GeoCLIP and SatCLIP), spatial embeddings restored generalizability
         across holdout parks.
-  \item \textbf{Prototypes and Feature Alignment:} Mohan et al.
-        (2025)~\cite{mohanDeepLearningBasedPM252025} addressed skewed,
-        long-tailed pollution distributions across Delhi by combining 125
-        pre-trained CNN backbones with synthetic oversampling (SMOTER). Finally,
-        Wang et al. (2026)~\cite{wangPrototypeFeatureRepresentationGuided2026}
-        introduced PFRML, uniting a CNN-Transformer ensemble with prototype
-        clustering and Maximum Mean Discrepancy (MMD) domain adaptation to align
-        feature distributions and maintain correlation across cross-country
-        datasets.
+  \item \textbf{Prototypes and Feature Alignment:} Mohan et
+        al.~\cite{mohanDeepLearningBasedPM252025} addressed skewed, imbalanced
+        PM2.5 distributions across three New Delhi locations by systematically
+        benchmarking and pairing features from 125 pre-trained CNN backbones
+        with regression oversampling techniques, including synthetic
+        oversampling (SMOTER). Finally, Wang et
+        al.~\cite{wangPrototypeFeatureRepresentationGuided2026} introduced
+        PFRML, uniting a CNN-Transformer ensemble with prototype clustering and
+        Maximum Mean Discrepancy (MMD) domain adaptation to align feature
+        distributions and maintain correlation across cross-country datasets.
 \end{itemize}
 
 \section{Extended Literature Review}
 \label{sec:extlit}
 
-% [REVIEW][SPELLING] "hilighiting" -> "highlighting", "Wang et al (2026)" -> "Wang et al. (2026)", and LaTeX opening quotes should be ``...'' instead of ''...'' (same for the other quoted paper titles in Section III). Also check the double tilde "~~\cite" on the next lines and "deep dive on" -> "examine in detail".
+% [REVIEW][SPELLING] "hilighiting" -> "highlighting", "Wang et al " -> "Wang et al. ", and LaTeX opening quotes should be ``...'' instead of ''...'' (same for the other quoted paper titles in Section III). Also check the double tilde "~~\cite" on the next lines and "deep dive on" -> "examine in detail".
 In this section we will deep dive on the two papers that we took inspiration
 from and will be hilighiting the top 3 points from each paper. ''A Lightweight
 Air Quality Monitoring Method Based on Multiscale Dilated Convolutional Neural
-Network'' by Wang et al. (2024)~~\cite{wangLightweightAirQuality2024} and
-''Prototype Feature Representation-Guided Multitask Learning Framework for
-Image-Based \pmtwofive{} Concentration Monitoring'' by Wang et al (2026)~
+Network'' by Wang et al.~\cite{wangLightweightAirQuality2024} and ''Prototype
+Feature Representation-Guided Multitask Learning Framework for Image-Based
+\pmtwofive{} Concentration Monitoring'' by Wang et al ~
 ~\cite{wangPrototypeFeatureRepresentationGuided2026}.
 
 % [REVIEW][IDEA] Structural issue across Section III: the "Point 1 / Main Point 2 / Point 3" headings for both papers are \subsection at the same level as the paper titles (making 8 sibling subsections), and one says "Main Point 2" while the rest say "Point". Making them \subsubsection under each paper—and dropping the repeated "Point 1/2/3" prefixes—would clean up the outline a lot.
@@ -856,7 +851,7 @@ reference.
 
 \subsection{PFRML}
 
-% [REVIEW][SIMPLIFY] This paragraph is pretty dense for a classmate: symbols like $\tau$ (temperature?) and $N_k$ (samples in class $k$?) aren't defined, and "unit-hypersphere prototypes updated by EMA" + "sigmoid-gated physics prior" go by fast. Also, please call out how this differs from Wang et al. (2026) in Section III (MobileNetV3-S instead of ResNet50, EMA instead of K-means, added physics gate, no MMD).
+% [REVIEW][SIMPLIFY] This paragraph is pretty dense for a classmate: symbols like $\tau$ (temperature?) and $N_k$ (samples in class $k$?) aren't defined, and "unit-hypersphere prototypes updated by EMA" + "sigmoid-gated physics prior" go by fast. Also, please call out how this differs from Wang et al.  in Section III (MobileNetV3-S instead of ResNet50, EMA instead of K-means, added physics gate, no MMD).
 PFRML full adapts the architecture of
 ~\cite{wangPrototypeFeatureRepresentationGuided2026} onto the same MobileNetV3-S
 backbone. Feature maps from four backbone stages are projected via $1 \times 1$
@@ -1042,7 +1037,7 @@ between 0.04 and 0.18), matching the overcast-vs-haze ambiguity in
 Fig.~\ref{fig:filters}. Training CNN layers directly on those filter maps lowers
 MAE to 51.4 for HazeCNN and 45.1 for ResSE, while ImageNet pretraining pushes
 MobileNetV3-S down to 41.8 at 17 to 54 times fewer FLOPs
-% [REVIEW][IDEA] Super interesting finding that PFRML's prototypes hurt regression and create horizontal bands! Since Section III spent a lot of space explaining how prototypes helped in Wang et al. (2026), adding 1 sentence here on why they backfired on PM25Vision (e.g. strong classification loss collapsing within-bin continuous variation) would tie the story together.
+% [REVIEW][IDEA] Super interesting finding that PFRML's prototypes hurt regression and create horizontal bands! Since Section III spent a lot of space explaining how prototypes helped in Wang et al. , adding 1 sentence here on why they backfired on PM25Vision (e.g. strong classification loss collapsing within-bin continuous variation) would tie the story together.
 (Table~\ref{tab:footprint}). Adding PFRML's prototype branch hurts regression:
 PFRML full lands at 44.1, worse than the plain MobileNetV3-S backbone underneath
 it, and its outputs cluster into horizontal bands around discrete prototype
